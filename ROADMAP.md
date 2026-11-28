@@ -23,5 +23,6 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] `git init` y repo en GitHub (cuenta ramaDben)
 - [x] GitHub Pages
 - [ ] Formulario de correo real (Formspree o Google Forms)
+- [ ] Validar el correo del formulario: hoy acepta `algo@algo` sin dominio; exigir un dominio válido con punto y extensión (aviso de Kenno, 2026-11-28)
 - [ ] Dominio `bravotrading.me` (GitHub Student Pack): falta configurar el DNS donde está registrado
 - [ ] SEO: sitemap, Google Search Console, vista previa al compartir (Open Graph)
