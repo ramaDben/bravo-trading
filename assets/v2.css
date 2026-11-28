@@ -337,3 +337,9 @@ svg.velas--ancho { max-height: 240px; }
   .guia-cab__fila { flex-direction: column; align-items: flex-start; gap: 14px; }
   .insignia--grande { width: 64px; height: 64px; }
 }
+
+/* Pantallas anchas: agrandar todo en proporción, como el zoom del navegador,
+   para que el contenido no quede como una columna angosta al centro. */
+@media (min-width: 1500px) { html { zoom: 1.15; } }
+@media (min-width: 1750px) { html { zoom: 1.25; } }
+@media (min-width: 2300px) { html { zoom: 1.5; } }

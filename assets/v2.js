@@ -43,9 +43,11 @@
       decir("La vela abre: precio de apertura", "");
     }
     function ajustar() {
+      // con zoom en CSS, getBoundingClientRect ya viene escalado y clientWidth no
       const r = lienzo.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      lienzo.width = r.width * dpr; lienzo.height = r.height * dpr;
+      const w = lienzo.clientWidth || r.width, h = lienzo.clientHeight || r.height;
+      const dpr = (window.devicePixelRatio || 1) * (r.width / w || 1);
+      lienzo.width = w * dpr; lienzo.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     function dibujarVela(v, x, ancho, y, alfa) {
