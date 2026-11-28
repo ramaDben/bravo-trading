@@ -1,0 +1,206 @@
+// Bravo Trading v2: demostración de una vela, mapa intermercado y apariciones.
+(function () {
+  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Demostración: así se forma una vela ---------- */
+  const lienzo = document.getElementById("grafico");
+  if (lienzo) {
+    const ctx = lienzo.getContext("2d");
+    const fase = document.getElementById("fase");
+    const HIST = 6, TICKS = 24, PAUSA = 2800, RITMO = 90;
+    const azar = (a, b) => a + Math.random() * (b - a);
+
+    function planear(o) {
+      const sube = Math.random() < 0.55;
+      const cuerpo = azar(1.2, 2.2);
+      const c = sube ? o + cuerpo : o - cuerpo;
+      const h = Math.max(o, c) + azar(0.5, 1.1);
+      const l = Math.min(o, c) - azar(0.5, 1.1);
+      const primeroMax = Math.random() < (sube ? 0.3 : 0.7);
+      const ruta = primeroMax ? [o, h, l, c] : [o, l, h, c];
+      return { o, h, l, c, sube, ruta, primeroMax };
+    }
+
+    // velas previas ya cerradas (contexto, en tono apagado)
+    const historia = [];
+    let p = 100;
+    for (let i = 0; i < HIST; i++) {
+      const v = planear(p);
+      historia.push({ o: v.o, h: v.h, l: v.l, c: v.c });
+      p = v.c;
+    }
+
+    let plan, vela, tramo, tick, cerrada, marcas;
+    function decir(texto, clase) {
+      if (!fase) return;
+      fase.textContent = texto;
+      fase.style.color = clase === "alza" ? "var(--alza)" : clase === "baja" ? "var(--baja)" : "";
+    }
+    function empezar() {
+      plan = planear(historia[historia.length - 1].c);
+      vela = { o: plan.o, h: plan.o, l: plan.o, c: plan.o };
+      tramo = 0; tick = 0; cerrada = false; marcas = { max: false, min: false };
+      decir("La vela abre: precio de apertura", "");
+    }
+    function ajustar() {
+      const r = lienzo.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      lienzo.width = r.width * dpr; lienzo.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function dibujarVela(v, x, ancho, y, alfa) {
+      const color = v.c >= v.o ? "34,197,94" : "244,63,94";
+      ctx.strokeStyle = "rgba(" + color + "," + alfa + ")";
+      ctx.fillStyle = "rgba(" + color + "," + alfa + ")";
+      ctx.lineWidth = ancho > 20 ? 2.5 : 1.5;
+      ctx.beginPath(); ctx.moveTo(x, y(v.h)); ctx.lineTo(x, y(v.l)); ctx.stroke();
+      const top = y(Math.max(v.o, v.c)), alto = Math.max(Math.abs(y(v.o) - y(v.c)), 2);
+      ctx.fillRect(x - ancho / 2, top, ancho, alto);
+    }
+    function dibujar() {
+      const w = lienzo.clientWidth, h = lienzo.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      const todos = historia.concat([{ h: plan.h, l: plan.l }]);
+      const max = Math.max(...todos.map(v => v.h)), min = Math.min(...todos.map(v => v.l));
+      const pad = 18, rango = (max - min) || 1;
+      const y = q => pad + (max - q) / rango * (h - pad * 2);
+
+      // rejilla
+      ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const yy = pad + i * (h - pad * 2) / 4;
+        ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke();
+      }
+
+      // contexto
+      const cx = Math.round(w * 0.56), slot = Math.min(40, (cx - 40) / HIST);
+      historia.forEach((v, i) => dibujarVela(v, cx - 34 - (HIST - i) * slot + slot / 2, slot * 0.55, y, 0.3));
+
+      // vela protagonista con brillo
+      ctx.save();
+      ctx.shadowColor = vela.c >= vela.o ? "rgba(34,197,94,.55)" : "rgba(244,63,94,.55)";
+      ctx.shadowBlur = 18;
+      dibujarVela(vela, cx, 34, y, 1);
+      ctx.restore();
+
+      // etiquetas de sus partes
+      const etiquetas = [{ v: vela.o, t: "Apertura", c: "rgba(255,255,255,.85)" }];
+      if (marcas.max) etiquetas.push({ v: vela.h, t: "Máximo", c: "#ffb36b" });
+      if (marcas.min) etiquetas.push({ v: vela.l, t: "Mínimo", c: "#ffb36b" });
+      etiquetas.push({ v: vela.c, t: cerrada ? "Cierre" : "Precio ahora", c: "#ff7a1a", vivo: !cerrada });
+      etiquetas.forEach(e => { e.y = y(e.v); e.ly = e.y; });
+      etiquetas.sort((a, b) => a.ly - b.ly);
+      for (let i = 1; i < etiquetas.length; i++) etiquetas[i].ly = Math.max(etiquetas[i].ly, etiquetas[i - 1].ly + 20);
+      const desborde = etiquetas[etiquetas.length - 1].ly - (h - 8);
+      if (desborde > 0) etiquetas.forEach(e => { e.ly -= desborde; });
+
+      const lx = cx + 64;
+      ctx.font = "600 12px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      etiquetas.forEach(e => {
+        ctx.strokeStyle = e.c; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(cx - 26, e.y); ctx.lineTo(cx + 40, e.y); ctx.lineTo(lx - 6, e.ly); ctx.stroke();
+        ctx.setLineDash([]);
+        if (e.vivo) { ctx.fillStyle = e.c; ctx.beginPath(); ctx.arc(cx - 26, e.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = e.c; ctx.fillText(e.t, lx, e.ly);
+      });
+    }
+    function latir() {
+      if (cerrada) return;
+      const desde = plan.ruta[tramo], hasta = plan.ruta[tramo + 1];
+      tick++;
+      const t = tick / TICKS;
+      const suave = t * t * (3 - 2 * t);
+      const ruido = Math.sin(Math.PI * t) * azar(-0.35, 0.35);
+      vela.c = Math.min(plan.h, Math.max(plan.l, desde + (hasta - desde) * suave + ruido));
+      vela.h = Math.max(vela.h, vela.c); vela.l = Math.min(vela.l, vela.c);
+      if (tick >= TICKS) {
+        vela.c = hasta; vela.h = Math.max(vela.h, hasta); vela.l = Math.min(vela.l, hasta);
+        tick = 0; tramo++;
+        if (tramo === 1 || tramo === 2) {
+          const esMax = (tramo === 1) === plan.primeroMax;
+          if (esMax) { marcas.max = true; decir("Marca su máximo: lo más alto que llegó", ""); }
+          else { marcas.min = true; decir("Marca su mínimo: lo más bajo que llegó", ""); }
+        }
+        if (tramo === 3) {
+          cerrada = true;
+          decir(plan.sube ? "Cierra sobre la apertura: vela alcista" : "Cierra bajo la apertura: vela bajista", plan.sube ? "alza" : "baja");
+          setTimeout(() => {
+            historia.push({ o: vela.o, h: vela.h, l: vela.l, c: vela.c });
+            historia.shift();
+            empezar(); dibujar();
+          }, PAUSA);
+        }
+      }
+      dibujar();
+    }
+
+    empezar();
+    if (quieto) { // sin animación: la vela completa con todas sus partes
+      vela = { o: plan.o, h: plan.h, l: plan.l, c: plan.c };
+      marcas = { max: true, min: true }; cerrada = true;
+      decir(plan.sube ? "Vela alcista: apertura, máximo, mínimo y cierre" : "Vela bajista: apertura, máximo, mínimo y cierre", plan.sube ? "alza" : "baja");
+    }
+    ajustar(); dibujar();
+    window.addEventListener("resize", () => { ajustar(); dibujar(); });
+    if (!quieto) setInterval(() => { if (!document.hidden) latir(); }, RITMO);
+  }
+
+  /* ---------- Mapa intermercado: la relación de cada par, en palabras ---------- */
+  const grupo = document.getElementById("correlaciones");
+  if (grupo) {
+    const pares = [
+      { x: 210, y: 170, juntos: false }, // oro-dólar
+      { x: 390, y: 170, juntos: false }, // oro-tasas
+      { x: 300, y: 245, juntos: true },  // dólar-tasas
+      { x: 390, y: 300, juntos: false }, // S&P-tasas
+      { x: 210, y: 300, juntos: false }  // S&P-dólar
+    ];
+    const NS = "http://www.w3.org/2000/svg";
+    pares.forEach(p => {
+      const r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", p.x - 42); r.setAttribute("y", p.y - 12);
+      r.setAttribute("width", 84); r.setAttribute("height", 24);
+      r.setAttribute("rx", 12); r.setAttribute("class", "corr-fondo");
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", p.x); t.setAttribute("y", p.y + 4); t.setAttribute("class", "corr");
+      t.textContent = p.juntos ? "↑↑ juntos" : "↑↓ al revés";
+      t.style.fill = p.juntos ? "#2dd4bf" : "#ff9a4d";
+      grupo.append(r, t);
+    });
+  }
+
+  /* ---------- Aparición al hacer scroll ---------- */
+  const obs = "IntersectionObserver" in window ? new IntersectionObserver(entradas => {
+    entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
+  }, { threshold: 0.15 }) : null;
+  document.querySelectorAll(".revelar").forEach(el => obs ? obs.observe(el) : el.classList.add("visible"));
+
+  /* ---------- Guías: barra de lectura e índice activo ---------- */
+  const barra = document.getElementById("lectura");
+  const enlaces = [...document.querySelectorAll(".indice a")];
+  if (barra || enlaces.length) {
+    const titulos = enlaces.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const alMover = () => {
+      const art = document.querySelector(".articulo");
+      if (barra && art) {
+        const r = art.getBoundingClientRect();
+        const avance = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight * 0.6)));
+        barra.style.width = (avance * 100).toFixed(1) + "%";
+      }
+      let actual = titulos[0];
+      titulos.forEach(t => { if (t.getBoundingClientRect().top < 140) actual = t; });
+      enlaces.forEach(a => a.classList.toggle("activo", actual && a.getAttribute("href") === "#" + actual.id));
+    };
+    addEventListener("scroll", alMover, { passive: true });
+    alMover();
+  }
+
+  /* ---------- Formularios de la maqueta ---------- */
+  document.querySelectorAll("form[data-maqueta]").forEach(f => {
+    f.addEventListener("submit", e => {
+      e.preventDefault();
+      const ok = f.parentElement.querySelector(".formulario__ok");
+      if (ok) ok.style.display = "block";
+    });
+  });
+})();

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soportes y resistencias: guía completa — Bravo Trading</title>
+  <meta name="description" content="Aprende a identificar soportes y resistencias: por qué funcionan, cómo trazarlos como zonas, el cambio de rol y cómo distinguir una ruptura real de una falsa.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/v2.css?v=8">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="lectura-barra" aria-hidden="true"><i id="lectura"></i></div>
+
+<!-- Piezas gráficas reutilizables: escudo de insignia y sus degradados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-naranja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="g-violeta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="g-turquesa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff0de"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+    <linearGradient id="g-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a0b"/></linearGradient>
+    <symbol id="escudo" viewBox="0 0 64 64">
+      <path d="M32 3 L57 12 V31 C57 47 46 57 32 61 C18 57 7 47 7 31 V12 Z"/>
+      <path d="M32 9 L51 16 V31 C51 43 43 51 32 55 C21 51 13 43 13 31 V16 Z" fill="rgba(0,0,0,.28)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="contenedor">
+    <div class="nav__barra vidrio">
+      <a class="marca" href="../index.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="24" y1="20" x2="24" y2="44"/><rect x="20.5" y="27" width="7" height="11" rx="1.5" stroke="none"/><line x1="40" y1="16" x2="40" y2="38"/><rect x="36.5" y="20" width="7" height="12" rx="1.5" stroke="none"/></g></svg>
+        Bravo <em>Trading</em>
+      </a>
+      <nav class="nav__enlaces">
+        <a href="../index.html#intermercado">Intermercado</a>
+        <a href="../index.html#niveles">Guías</a>
+        <a href="../index.html#sobre-mi">Sobre mí</a>
+        <a class="boton boton--naranja" href="#suscribete">Suscríbete gratis</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="guia-cab">
+    <div class="contenedor">
+      <p class="miga"><a href="../index.html">Inicio</a> / <a href="../index.html#niveles">Guías</a> / Soportes y resistencias</p>
+      <div class="guia-cab__fila">
+        <svg class="insignia insignia--grande" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-turquesa)"/><g stroke="#fff" stroke-width="3" fill="none"><line x1="18" y1="22" x2="46" y2="22"/><line x1="18" y1="42" x2="46" y2="42"/><polyline points="18,40 25,26 31,38 38,24 46,32"/></g></svg>
+        <div>
+          <span class="sobretitulo">// Nivel 01 · Principiante</span>
+          <h1>Soportes y resistencias: <span class="degradado">dónde reacciona el precio</span></h1>
+        </div>
+      </div>
+      <p class="hero__bajada">Antes de cualquier indicador o patrón, hay una pregunta que lo ordena todo: ¿dónde están los pisos y los techos del mercado? Esta guía te enseña a encontrarlos y a usarlos.</p>
+      <div class="guia-meta"><span class="vidrio">10 min de lectura</span><span class="vidrio">4 gráficos animados</span><span class="vidrio">Gratis</span></div>
+    </div>
+  </section>
+
+  <div class="contenedor guia">
+    <aside class="indice vidrio">
+      <strong>En esta guía</strong>
+      <ol>
+        <li><a href="#que-es">Qué son</a></li>
+        <li><a href="#por-que">Por qué funcionan</a></li>
+        <li><a href="#como-trazar">Cómo trazarlos</a></li>
+        <li><a href="#cambio-de-rol">El cambio de rol</a></li>
+        <li><a href="#rupturas">Rupturas reales y falsas</a></li>
+        <li><a href="#como-usarlos">Cómo usarlos</a></li>
+        <li><a href="#errores">Errores comunes</a></li>
+        <li><a href="#resumen">Resumen</a></li>
+        <li><a href="#preguntas">Preguntas frecuentes</a></li>
+      </ol>
+    </aside>
+
+    <article class="articulo">
+      <h2 id="que-es">Qué son los soportes y las resistencias</h2>
+      <p>Un <strong>soporte</strong> es una zona donde el precio, al caer, tiende a frenar y rebotar: funciona como un piso. Una <strong>resistencia</strong> es lo contrario: una zona donde el precio, al subir, tiende a frenar y devolverse, como un techo.</p>
+      <p>Son la herramienta más básica del análisis técnico y, a la vez, la más útil. Antes de mirar cualquier indicador o patrón, la primera pregunta es siempre la misma: <strong>¿dónde están los pisos y los techos?</strong></p>
+      <figure class="figura vidrio">
+        <svg class="velas velas--ancho" data-alto="210" data-zonas="69:71:Resistencia:res; 49:51:Soporte:sop" data-velas="60,63,58,62; 62,68,61,67; 67,70.8,64,65; 65,66,58,59; 59,60,53,54; 54,55,49.3,53; 53,59,52,58; 58,64,57,63; 63,70.6,62,64; 64,65,57,58; 58,59,50,51; 51,56,49.5,55; 55,61,54,60"></svg>
+        <figcaption>El precio rebota dos veces en el soporte y es rechazado dos veces en la resistencia: un rango.</figcaption>
+      </figure>
+
+      <h2 id="por-que">Por qué funcionan</h2>
+      <p>No hay magia: los soportes y resistencias funcionan porque <strong>el mercado tiene memoria</strong>. En esas zonas se juntan decisiones de muchas personas al mismo tiempo:</p>
+      <ul>
+        <li><strong>Órdenes pendientes.</strong> Quien no alcanzó a comprar en el piso anterior deja una orden ahí por si el precio vuelve.</li>
+        <li><strong>Gente atrapada.</strong> Quien compró en un techo y quedó perdiendo espera volver a ese precio para salir "sin pérdida". Su venta frena la subida.</li>
+        <li><strong>Números redondos.</strong> Precios como 3.000 o 3.500 dólares en el oro, o 1,1000 en el EURUSD, atraen órdenes simplemente porque son fáciles de recordar.</li>
+      </ul>
+      <div class="clave vidrio">
+        <p><strong>Idea clave:</strong> un nivel importa porque <em>otros</em> lo están mirando. Por eso los mejores niveles son los obvios: máximos y mínimos claros, que cualquiera vería en el gráfico.</p>
+      </div>
+
+      <h2 id="como-trazar">Cómo trazarlos bien</h2>
+      <h3>Son zonas, no líneas exactas</h3>
+      <p>El precio casi nunca toca el mismo número dos veces. Un soporte es una franja de precios, no una línea a un centavo. Si ves que las mechas atraviesan un poco tu línea, no está mal trazada: es que estás mirando una zona.</p>
+      <h3>Empieza por la temporalidad mayor</h3>
+      <p>Marca primero los niveles del gráfico diario o de 4 horas y después baja a temporalidades menores. Un nivel visible en el diario pesa mucho más que uno que solo aparece en el de 5 minutos.</p>
+      <h3>Busca dónde el precio reaccionó con fuerza</h3>
+      <p>Los mejores niveles son los puntos desde donde el precio salió disparado: un máximo del que cayó con fuerza, o un mínimo desde el que subió rápido. Ahí hubo una decisión clara.</p>
+      <h3>Menos es más</h3>
+      <p>Si tu gráfico tiene diez líneas, no tiene ninguna. Quédate con dos o tres zonas por encima y por debajo del precio actual: las que de verdad importan.</p>
+
+      <h2 id="cambio-de-rol">El cambio de rol</h2>
+      <p>Cuando el precio rompe una resistencia con fuerza, muchas veces esa misma zona pasa a funcionar como soporte. Y al revés: un soporte roto suele convertirse en resistencia. Es uno de los comportamientos más repetidos del mercado.</p>
+      <figure class="figura vidrio">
+        <svg class="velas velas--ancho" data-alto="210" data-resalte="3" data-zonas="59:61:Resistencia → soporte:rol" data-velas="50,54,49,53; 53,59,52,57; 57,60.6,55,56; 56,57,52,53; 53,58,52,57; 57,60.5,56,59; 59,66,58,65; 65,67,62,63; 63,64,59.6,61.5; 61.5,67,61,66; 66,72,65,71"></svg>
+        <figcaption>La resistencia frena dos veces; al romperse, el precio vuelve a probarla desde arriba y la usa como piso.</figcaption>
+      </figure>
+      <p>La lógica es la misma de antes: quien vendió en esa resistencia y vio subir el precio ahora quiere salir "en cero" cuando vuelva, y quien se perdió la ruptura aprovecha para comprar. Esa vuelta se llama <strong>retesteo</strong>.</p>
+
+      <h2 id="rupturas">Rupturas reales y falsas</h2>
+      <p>Que el precio pase un nivel no significa que lo haya roto. Muchas veces lo atraviesa con una mecha y vuelve: es una <strong>falsa ruptura</strong>, y suele ser una señal fuerte en la dirección contraria.</p>
+      <div class="patrones">
+        <div class="patron vidrio">
+          <h3>Falsa ruptura <span class="senal senal--alza">El soporte aguanta</span></h3>
+          <svg class="velas" data-resalte="3" data-zonas="49.5:51:Soporte:sop" data-velas="62,63,57,58; 58,59,53,54; 54,56,50,52; 52,57,51,56; 56,57,52,53; 53,54,49.8,51; 51,52,45,51.5; 51.5,58,51,57; 57,62,56,61"></svg>
+          <p>La vela perfora el soporte con una mecha larga, pero <strong>cierra de vuelta arriba</strong>. Los vendedores no pudieron sostener el precio abajo, y los compradores toman el control.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Ruptura real <span class="senal senal--baja">El soporte cede</span></h3>
+          <svg class="velas" data-resalte="3" data-zonas="49.5:51.5:Soporte → resistencia:rol" data-velas="60,61,55,56; 56,57,51,52; 52,56,50,55; 55,56,51,51.8; 51.8,52,44,45; 45,50.8,44,49.6; 49.6,50,42,43"></svg>
+          <p>Una vela grande <strong>cierra claramente debajo</strong> del soporte. El precio vuelve a probarlo desde abajo, es rechazado y sigue cayendo: el piso se volvió techo.</p>
+        </div>
+      </div>
+      <div class="clave vidrio">
+        <p><strong>Regla práctica:</strong> no confíes en una ruptura hasta que una vela <em>cierre</em> fuera del nivel. Mejor aún si el precio vuelve a probar la zona y la respeta.</p>
+      </div>
+
+      <h2 id="como-usarlos">Cómo usarlos al operar</h2>
+      <ul>
+        <li><strong>Para buscar entradas:</strong> espera a que el precio llegue a la zona y muestre una reacción (por ejemplo, una vela de rechazo; lo verás en el nivel 03).</li>
+        <li><strong>Para ubicar el stop loss:</strong> ponlo más allá de la zona, no justo encima. Si el nivel se rompe de verdad, tu idea dejó de ser válida.</li>
+        <li><strong>Para ubicar objetivos:</strong> la siguiente zona en la dirección de tu operación es un buen lugar para tomar ganancias.</li>
+        <li><strong>Para no operar:</strong> comprar justo debajo de una resistencia fuerte, o vender justo encima de un soporte, es pelear contra el mercado.</li>
+      </ul>
+
+      <h2 id="errores">Errores comunes</h2>
+      <p>En cada ejemplo, a la izquierda el error y a la derecha cómo hacerlo bien.</p>
+      <div class="casos">
+        <div class="caso-error vidrio">
+          <h3>Trazar líneas exactas</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-zonas="50:50.15:Línea en 50:sop" data-velas="58,59,53,54; 54,55,49.4,51; 51,56,50.5,55; 55,57,52,53; 53,54,50.6,51.2; 51.2,52,49,51.5; 51.5,57,51,56; 56,60,55,59"></svg>
+              <p>Las mechas atraviesan la línea en cada toque. Parece que el nivel «falló» y te hace dudar o salir antes de tiempo.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-zonas="49:51:Zona de soporte:sop" data-velas="58,59,53,54; 54,55,49.4,51; 51,56,50.5,55; 55,57,52,53; 53,54,50.6,51.2; 51.2,52,49,51.5; 51.5,57,51,56; 56,60,55,59"></svg>
+              <p>Trazado como zona, los tres toques quedan dentro: el nivel funcionó todo el tiempo.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Llenar el gráfico de niveles</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-zonas="52:52.4::res; 54.2:54.6::sop; 56:56.4::res; 58.4:58.8::sop; 60.6:61::res; 62.8:63.2::sop; 65:65.4::res" data-velas="60,62,57,61; 61,66,60,65; 65,67.5,63,64; 64,65,58,59; 59,60,53,54; 54,55,50.2,53; 53,58,52,57; 57,63,56,62; 62,67.2,61,63; 63,64,56,57; 57,58,50.5,52; 52,57,51,56"></svg>
+              <p>Con siete líneas, el precio siempre está «en un nivel». No sabes cuál importa ni dónde actuar.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-zonas="66:68:Resistencia:res; 49:51:Soporte:sop" data-velas="60,62,57,61; 61,66,60,65; 65,67.5,63,64; 64,65,58,59; 59,60,53,54; 54,55,50.2,53; 53,58,52,57; 57,63,56,62; 62,67.2,61,63; 63,64,56,57; 57,58,50.5,52; 52,57,51,56"></svg>
+              <p>Dos zonas claras, donde el precio reaccionó con fuerza. Ahora sabes dónde mirar.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Creer que un nivel aguanta para siempre</h3>
+          <svg class="velas velas--ancho" data-alto="190" data-resalte="2" data-zonas="49:51:Soporte:sop" data-velas="62,63,57,58; 58,59,50.5,52; 52,60,51.5,59; 59,61,55,56; 56,57,50.4,51.5; 51.5,56,51,55; 55,56,51,51.8; 51.8,54,50.3,53; 53,54,50,50.8; 50.8,51,45,45.8; 45.8,48,44,47"></svg>
+          <p>Cada rebote es más débil que el anterior, porque quedan menos compradores esperando. Al cuarto toque, el soporte cede.</p>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Operar la ruptura antes del cierre</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-alto="220" data-zonas="49.5:51:Soporte:sop" data-orden="venta:5:0.22:52.4" data-velas="60,61,55,56; 56,57,51,52; 52,57,51.2,56; 56,57,52,53; 53,54,50.4,51; 51,52.6,46,52.2; 52.2,57,52,56.5; 56.5,60,55.5,59.5; 59.5,63,58.5,62"></svg>
+              <p>A mitad de vela parece que el soporte se rompió y vendes, con el stop loss sobre la zona. Pero la vela se da vuelta antes de cerrar y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-alto="220" data-zonas="49.5:51:Soporte:sop" data-orden="compra:5:1:45.4:61" data-velas="60,61,55,56; 56,57,51,52; 52,57,51.2,56; 56,57,52,53; 53,54,50.4,51; 51,52.6,46,52.2; 52.2,57,52,56.5; 56.5,60,55.5,59.5; 59.5,63,58.5,62"></svg>
+              <p>Esperas el cierre: la vela volvió sobre el soporte, era una <strong>falsa ruptura</strong>. Compras con el stop bajo la mecha y el precio llega a tu objetivo <strong>sin tocar el stop</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+      <h2 id="resumen">Resumen</h2>
+      <ul>
+        <li>El soporte es un piso y la resistencia un techo: zonas donde el precio suele reaccionar.</li>
+        <li>Funcionan porque muchos participantes miran los mismos precios.</li>
+        <li>Trázalos como zonas, desde la temporalidad mayor, y quédate con pocos.</li>
+        <li>Un nivel roto suele cambiar de rol. Confirma la ruptura con un cierre.</li>
+      </ul>
+
+      <h2 id="preguntas">Preguntas frecuentes</h2>
+      <div class="preguntas">
+        <details class="vidrio"><summary>¿Cuántas veces tiene que tocar el precio un nivel para que sea válido?</summary><p>Con dos reacciones claras ya es un nivel a considerar. Más toques lo hacen más visible, pero también lo desgastan: el tercer o cuarto toque es a menudo el que termina rompiéndolo.</p></details>
+        <details class="vidrio"><summary>¿Uso las mechas o los cuerpos de las velas para trazarlos?</summary><p>Ambos. Por eso se trazan como zonas: el borde de los cuerpos marca dónde el mercado aceptó el precio, y las mechas, hasta dónde llegó antes de ser rechazado.</p></details>
+        <details class="vidrio"><summary>¿Funcionan igual en oro, divisas e índices?</summary><p>Sí. Es un comportamiento de las personas que operan, no de un activo en particular. Lo que cambia es el tamaño de la zona: en activos más volátiles, como el oro, las zonas son más anchas.</p></details>
+      </div>
+      <div class="completado vidrio">
+        <svg class="insignia" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-oro)"/><path d="M21 33 L29 41 L44 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <small>NIVEL 01 COMPLETADO</small>
+          <b>Ya sabes dónde reacciona el precio.</b>
+          <span class="suave">Siguiente: <a href="tendencia-y-estructura.html"><strong>Nivel 02 · Tendencia y estructura →</strong></a></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <section class="seccion" id="suscribete">
+    <div class="contenedor">
+      <div class="suscribete vidrio">
+        <span class="sobretitulo">// Llévate esta guía</span>
+        <h2>Descarga la guía <span class="degradado">en PDF</span></h2>
+        <p>Déjame tu correo y te mando esta guía en PDF, más un aviso cada vez que publique una guía nueva.</p>
+        <form class="formulario vidrio" data-maqueta>
+          <input type="email" name="correo" placeholder="tu@correo.com" required aria-label="Tu correo">
+          <button class="boton boton--naranja" type="submit">Enviarme el PDF</button>
+        </form>
+        <p class="formulario__ok">✓ (Maqueta) Aquí se enviaría el PDF.</p>
+        <p class="formulario__nota">Tus datos no se comparten con nadie.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie__fila">
+      <span class="marca">Bravo <em>Trading</em></span>
+      <div class="pie__enlaces"><a href="../index.html#niveles">Guías</a><a href="../index.html#sobre-mi">Sobre mí</a><a href="mailto:contacto@bravotrading.cl">Contacto</a></div>
+    </div>
+    <p class="aviso vidrio"><strong>Aviso legal.</strong> El contenido de Bravo Trading es solo educativo e informativo y no constituye asesoría ni recomendación de inversión, ni una oferta para comprar o vender instrumentos financieros. Operar en los mercados implica riesgo de pérdida, incluso mayor al capital invertido en productos apalancados. Los resultados pasados no garantizan resultados futuros. Los gráficos de esta página son ilustrativos.</p>
+    <p style="margin-top:18px">© 2026 Bravo Trading</p>
+  </div>
+</footer>
+
+<script src="../assets/velas.js?v=8"></script>
+<script src="../assets/v2.js?v=8"></script>
+</body>
+</html>

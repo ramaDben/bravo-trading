@@ -1,0 +1,27 @@
+# Roadmap — Bravo Trading
+
+Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo, 2026-11-28).
+
+## Guías (Bravo revisa cada una antes del lanzamiento)
+- [x] 01 Soportes y resistencias — `guias/soportes-y-resistencias.html` (revisada por Bravo, 2026-11-28)
+- [x] 02 Tendencia y estructura — `guias/tendencia-y-estructura.html` (revisada por Bravo, 2026-11-28)
+- [x] 03 Velas japonesas — `guias/velas-japonesas.html` (revisada por Bravo, 2026-11-28)
+- [ ] 04 Indicadores técnicos
+- [ ] 05 Intermercado (necesita preguntas a Bravo sobre su método)
+- [ ] 06 Gestión de riesgo (necesita preguntas a Bravo sobre su método)
+
+## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
+- [ ] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage)
+- [ ] Quitar los candados cuando estén las 6 guías
+- [ ] Un PDF o lista de chequeo por guía como opción para dejar el correo
+
+## Datos de Bravo
+- [ ] Foto vertical para «Sobre mí»
+- [ ] Confirmar si la acreditación es «CAMV» o «CMV»
+
+## Publicación
+- [x] `git init` y repo en GitHub (cuenta ramaDben)
+- [x] GitHub Pages
+- [ ] Formulario de correo real (Formspree o Google Forms)
+- [ ] Dominio `bravotrading.me` (GitHub Student Pack): falta configurar el DNS donde está registrado
+- [ ] SEO: sitemap, Google Search Console, vista previa al compartir (Open Graph)

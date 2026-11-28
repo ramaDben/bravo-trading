@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bravo Trading — Lleva tu trading al siguiente nivel</title>
+  <meta name="description" content="Guías gratuitas de análisis técnico e intermercado: velas japonesas, indicadores técnicos, gestión de riesgo y más. Por Benjamín Bravo, trader fondeado.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/v2.css?v=8">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- Piezas gráficas reutilizables: escudo de insignia y sus degradados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-naranja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="g-violeta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="g-turquesa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff0de"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+    <linearGradient id="g-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a0b"/></linearGradient>
+    <symbol id="escudo" viewBox="0 0 64 64">
+      <path d="M32 3 L57 12 V31 C57 47 46 57 32 61 C18 57 7 47 7 31 V12 Z"/>
+      <path d="M32 9 L51 16 V31 C51 43 43 51 32 55 C21 51 13 43 13 31 V16 Z" fill="rgba(0,0,0,.28)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="contenedor">
+    <div class="nav__barra vidrio">
+      <a class="marca" href="index.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="24" y1="20" x2="24" y2="44"/><rect x="20.5" y="27" width="7" height="11" rx="1.5" stroke="none"/><line x1="40" y1="16" x2="40" y2="38"/><rect x="36.5" y="20" width="7" height="12" rx="1.5" stroke="none"/></g></svg>
+        Bravo <em>Trading</em>
+      </a>
+      <nav class="nav__enlaces">
+        <a href="#intermercado">Intermercado</a>
+        <a href="#niveles">Guías</a>
+        <a href="#sobre-mi">Sobre mí</a>
+        <a class="boton boton--naranja" href="#suscribete">Suscríbete gratis</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="contenedor hero__grid">
+      <div class="revelar">
+        <span class="pildora vidrio"><span class="pildora__punto"></span>Guías gratuitas · por un trader fondeado</span>
+        <h1>Lleva tu trading al <span class="degradado">siguiente nivel</span></h1>
+        <p class="hero__bajada">Aprende a leer el mercado como un todo: velas, indicadores y cómo se mueven entre sí el oro, el dólar, las tasas y los índices. Explicado por alguien que opera de verdad.</p>
+        <div class="hero__botones">
+          <a class="boton boton--naranja" href="guias/soportes-y-resistencias.html">Empieza en el nivel 1 →</a>
+          <a class="boton boton--vidrio" href="#intermercado">Ver el mapa intermercado</a>
+        </div>
+      </div>
+
+      <div class="revelar retraso-2" style="position:relative">
+        <div class="terminal vidrio">
+          <div class="terminal__cab">
+            <div class="terminal__simbolo"><b>Así se forma una vela</b><span>Nivel 03</span></div>
+            <span class="terminal__demo">demostración</span>
+          </div>
+          <p class="terminal__fase" id="fase" aria-live="off">La vela abre</p>
+          <canvas id="grafico" aria-label="Animación: una vela japonesa se forma marcando apertura, máximo, mínimo y cierre"></canvas>
+        </div>
+        <div class="flotante flotante--a vidrio">
+          <svg class="insignia" style="width:40px;height:40px" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-violeta)"/><path d="M18 44 L28 28 L34 36 L40 26 L48 44 Z" fill="#fff"/><path d="M40 26 V16 L47 19 L40 22" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+          <div><b>Trader fondeado</b><span class="suave">The5ers · 2023 y 2025</span></div>
+        </div>
+        <div class="flotante flotante--b vidrio">
+          <span class="mono" style="font-weight:700;font-size:1.1rem"><span style="color:var(--turquesa)">↑</span><span style="color:#f5c044">↓</span></span>
+          <div><b>Dólar sube, oro baja</b><span class="suave">lectura intermercado</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERMERCADO -->
+  <section class="seccion" id="intermercado">
+    <div class="contenedor">
+      <div class="cabecera revelar">
+        <span class="sobretitulo">// Análisis intermercado</span>
+        <h2>El mercado no se mueve <span class="degradado">en una sola pantalla</span></h2>
+        <p>Antes de mirar un gráfico, miro cómo se empujan los activos entre sí. Si las tasas suben, el dólar se fortalece y el oro sufre. Esa lectura es la base de todo lo que enseño.</p>
+      </div>
+      <div class="mapa">
+        <div class="mapa__lienzo vidrio revelar">
+          <svg viewBox="0 0 600 420" id="mapa" role="img" aria-label="Mapa de cómo se relacionan el oro, el dólar, las tasas y el S&P 500">
+            <path class="linea linea--neg" d="M300 95 L120 245"/>
+            <path class="linea linea--neg" d="M300 95 L480 245"/>
+            <path class="linea linea--pos" d="M120 245 L480 245"/>
+            <path class="linea linea--neg" d="M300 355 L480 245"/>
+            <path class="linea linea--neg" d="M300 355 L120 245"/>
+            <path class="linea linea--pos" d="M300 95 L300 355" style="opacity:.45"/>
+            <g id="correlaciones"></g>
+            <g class="nodo" style="color:#f5c044"><circle class="halo" cx="300" cy="95" r="46"/><circle class="cuerpo" cx="300" cy="95" r="34"/><text x="300" y="93">Oro</text><text class="sub" x="300" y="110">XAUUSD</text></g>
+            <g class="nodo" style="color:#2dd4bf"><circle class="halo" cx="120" cy="245" r="46"/><circle class="cuerpo" cx="120" cy="245" r="34"/><text x="120" y="243">Dólar</text><text class="sub" x="120" y="260">DXY</text></g>
+            <g class="nodo" style="color:#b79cff"><circle class="halo" cx="480" cy="245" r="46"/><circle class="cuerpo" cx="480" cy="245" r="34"/><text x="480" y="243">Tasas</text><text class="sub" x="480" y="260">US10Y</text></g>
+            <g class="nodo" style="color:#ff7a1a"><circle class="halo" cx="300" cy="355" r="46"/><circle class="cuerpo" cx="300" cy="355" r="34"/><text x="300" y="353">S&amp;P 500</text><text class="sub" x="300" y="370">US500</text></g>
+          </svg>
+        </div>
+        <div class="mapa__lado">
+          <div class="lectura vidrio revelar retraso-1">
+            <h3>Tasas ↑ → Dólar ↑</h3>
+            <p>Bonos que pagan más atraen capital hacia el dólar.</p>
+          </div>
+          <div class="lectura vidrio revelar retraso-2">
+            <h3>Dólar ↑ → Oro ↓</h3>
+            <p>El oro se cotiza en dólares: si el dólar sube, el oro suele caer.</p>
+          </div>
+          <div class="lectura vidrio revelar retraso-3">
+            <h3>Tasas ↑ → Índices bajo presión</h3>
+            <p>El dinero caro castiga a la renta variable, sobre todo a la tecnología.</p>
+          </div>
+          <div class="leyenda"><span><i style="color:var(--turquesa)"></i>se mueven juntos</span><span><i style="color:var(--naranja)"></i>se mueven al revés</span><span>relaciones típicas, no reglas fijas</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVELES -->
+  <section class="seccion" id="niveles" style="padding-top:40px">
+    <div class="contenedor">
+      <div class="cabecera revelar">
+        <span class="sobretitulo">// Tu camino</span>
+        <h2>Sube de <span class="degradado">nivel</span>, guía a guía</h2>
+        <p>Cada guía es un nivel y se apoya en la anterior. Síguelas en orden: primero dónde reacciona el precio, al final cómo proteger tu cuenta.</p>
+      </div>
+      <div class="niveles">
+        <a class="nivel vidrio revelar" href="guias/soportes-y-resistencias.html" style="--tinte:rgba(45,212,191,.22)">
+          <div class="nivel__cab">
+            <div><span class="nivel__num">NIVEL 01 · DISPONIBLE</span><h3>Soportes y resistencias</h3></div>
+            <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-turquesa)"/><g stroke="#fff" stroke-width="3" fill="none"><line x1="18" y1="22" x2="46" y2="22"/><line x1="18" y1="42" x2="46" y2="42"/><polyline points="18,40 25,26 31,38 38,24 46,32"/></g></svg>
+          </div>
+          <p>Dónde reacciona el precio y por qué. Cómo trazar niveles que sirvan de verdad.</p>
+          <div class="progreso"><div class="progreso__fila"><span>Empieza aquí →</span><span>5 claves</span></div><div class="progreso__barra"><i style="--p:100%"></i></div></div>
+        </a>
+        <a class="nivel vidrio revelar retraso-1" href="guias/tendencia-y-estructura.html" style="--tinte:rgba(139,92,246,.22)">
+          <div class="nivel__cab">
+            <div><span class="nivel__num">NIVEL 02 · DISPONIBLE</span><h3>Tendencia y estructura</h3></div>
+            <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-violeta)"/><g stroke="#fff" stroke-width="3" fill="none"><polyline points="17,44 27,34 33,39 46,24"/><polyline points="38,24 46,24 46,32"/></g></svg>
+          </div>
+          <p>Máximos, mínimos y quiebres de estructura: saber hacia dónde va el mercado antes de entrar.</p>
+          <div class="progreso"><div class="progreso__fila"><span>Leer guía →</span><span>3 tendencias</span></div><div class="progreso__barra"><i style="--p:100%"></i></div></div>
+        </a>
+        <a class="nivel vidrio revelar retraso-2" href="guias/velas-japonesas.html" style="--tinte:rgba(255,122,26,.25)">
+          <div class="nivel__cab">
+            <div><span class="nivel__num">NIVEL 03 · DISPONIBLE</span><h3>Velas japonesas</h3></div>
+            <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="25" y1="18" x2="25" y2="46"/><rect x="21" y="25" width="8" height="13" rx="1.5" stroke="none"/><line x1="39" y1="14" x2="39" y2="40"/><rect x="35" y="19" width="8" height="14" rx="1.5" stroke="none"/></g></svg>
+          </div>
+          <p>Qué dice cada vela, cómo leer cuerpos y mechas, y los 8 patrones que más se repiten.</p>
+          <div class="progreso"><div class="progreso__fila"><span>Leer guía →</span><span>8 patrones</span></div><div class="progreso__barra"><i style="--p:100%"></i></div></div>
+        </a>
+        <div class="nivel nivel--bloqueado vidrio revelar" style="--tinte:rgba(245,192,68,.2)">
+          <div class="nivel__cab">
+            <div><span class="nivel__num">NIVEL 04 · EN PREPARACIÓN</span><h3>Indicadores técnicos</h3></div>
+            <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-oro)"/><path d="M16 34 C21 20 26 20 31 32 S41 44 48 28" stroke="#fff" stroke-width="3" fill="none"/></svg>
+          </div>
+          <p>Medias móviles, RSI, MACD y Bollinger: para qué sirve cada uno y cuándo engaña.</p>
+          <div class="progreso"><div class="progreso__fila"><span>🔒 En preparación</span><span>pronto</span></div><div class="progreso__barra"><i style="--p:10%"></i></div></div>
+        </div>
+        <div class="nivel nivel--bloqueado vidrio revelar retraso-1" style="--tinte:rgba(139,92,246,.22)">
+          <div class="nivel__cab">
+            <div><span class="nivel__num">NIVEL 05 · EN PREPARACIÓN</span><h3>Intermercado</h3></div>
+            <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-violeta)"/><g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="32" y1="20" x2="20" y2="38"/><line x1="32" y1="20" x2="44" y2="38"/><line x1="20" y1="38" x2="44" y2="38"/><circle cx="32" cy="20" r="4.5"/><circle cx="20" cy="38" r="4.5"/><circle cx="44" cy="38" r="4.5"/></g></svg>
+          </div>
+          <p>Leer el oro, el dólar, las tasas y los índices como un solo sistema.</p>
+          <div class="progreso"><div class="progreso__fila"><span>🔒 En preparación</span><span>pronto</span></div><div class="progreso__barra"><i style="--p:5%"></i></div></div>
+        </div>
+        <div class="nivel nivel--bloqueado vidrio revelar retraso-2" style="--tinte:rgba(255,122,26,.2)">
+          <div class="nivel__cab">
+            <div><span class="nivel__num">NIVEL 06 · EN PREPARACIÓN</span><h3>Gestión de riesgo</h3></div>
+            <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-naranja)"/><g stroke="#fff" stroke-width="3" fill="none"><circle cx="32" cy="31" r="12"/><circle cx="32" cy="31" r="5"/><line x1="32" y1="14" x2="32" y2="20"/><line x1="32" y1="42" x2="32" y2="48"/></g></svg>
+          </div>
+          <p>El nivel final: stop loss, tamaño de posición y riesgo/beneficio. Lo que separa al que dura del que quema la cuenta.</p>
+          <div class="progreso"><div class="progreso__fila"><span>🔒 En preparación</span><span>pronto</span></div><div class="progreso__barra"><i style="--p:5%"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE MÍ -->
+  <section class="seccion" id="sobre-mi" style="padding-top:40px">
+    <div class="contenedor sobre">
+      <div class="sobre__foto vidrio revelar">Aquí va tu foto<br>(formato vertical)</div>
+      <div class="sobre__texto revelar retraso-1">
+        <span class="sobretitulo">// Sobre mí</span>
+        <h2>Hola, soy <span class="degradado">Benjamín Bravo</span></h2>
+        <p>Hago trading desde 2021 y soy analista de mercados. Mi mayor experiencia está en oro, divisas e índices, y los opero desde el análisis intermercado: miro cómo se mueven las tasas, el dólar, las materias primas y la renta variable antes de mirar un solo gráfico.</p>
+        <p>Cada semana conduzco webinars en vivo sobre lo que mueve al mercado, y construyo mis propias herramientas: calculadoras de riesgo y sistemas automáticos en MetaTrader 5 que pruebo antes de arriesgar un peso.</p>
+        <div class="logros">
+          <div class="logro vidrio"><svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-violeta)"/><path d="M18 44 L28 28 L34 36 L40 26 L48 44 Z" fill="#fff"/><path d="M40 26 V16 L47 19 L40 22" fill="none" stroke="#fff" stroke-width="2.5"/></svg><div><small>2023 · THE5ERS</small><b>Trader fondeado</b></div></div>
+          <div class="logro vidrio"><svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-violeta)"/><path d="M18 44 L28 28 L34 36 L40 26 L48 44 Z" fill="#fff"/><path d="M40 26 V16 L47 19 L40 22" fill="none" stroke="#fff" stroke-width="2.5"/></svg><div><small>2025 · THE5ERS</small><b>Trader fondeado</b></div></div>
+          <div class="logro vidrio"><svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-oro)"/><text x="32" y="41" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="24" fill="#fff">$</text></svg><div><small>PROGRAMA HIGH STAKES</small><b>Retiros cobrados</b></div></div>
+          <div class="logro vidrio"><svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-turquesa)"/><path d="M21 32 L29 40 L44 24" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div><small>MERCADO DE VALORES</small><b>Acreditación CAMV</b></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUSCRIPCIÓN -->
+  <section class="seccion" id="suscribete" style="padding-top:20px">
+    <div class="contenedor">
+      <div class="suscribete vidrio revelar">
+        <span class="sobretitulo">// Gratis</span>
+        <h2>Cada nivel nuevo, <span class="degradado">en tu correo</span></h2>
+        <p>Te aviso cuando sale una guía nueva y te mando la versión en PDF. Sin spam; te das de baja cuando quieras.</p>
+        <form class="formulario vidrio" data-maqueta>
+          <input type="email" name="correo" placeholder="tu@correo.com" required aria-label="Tu correo">
+          <button class="boton boton--naranja" type="submit">Quiero las guías</button>
+        </form>
+        <p class="formulario__ok">✓ (Maqueta) Aquí se confirmaría la suscripción.</p>
+        <p class="formulario__nota">Tus datos no se comparten con nadie.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie__fila">
+      <span class="marca">Bravo <em>Trading</em></span>
+      <div class="pie__enlaces"><a href="#niveles">Guías</a><a href="#sobre-mi">Sobre mí</a><a href="mailto:contacto@bravotrading.cl">Contacto</a></div>
+    </div>
+    <p class="aviso vidrio"><strong>Aviso legal.</strong> El contenido de Bravo Trading es solo educativo e informativo y no constituye asesoría ni recomendación de inversión, ni una oferta para comprar o vender instrumentos financieros. Operar en los mercados implica riesgo de pérdida, incluso mayor al capital invertido en productos apalancados. Los resultados pasados no garantizan resultados futuros. Los gráficos de esta página son ilustrativos.</p>
+    <p style="margin-top:18px">© 2026 Bravo Trading</p>
+  </div>
+</footer>
+
+<script src="assets/v2.js?v=8"></script>
+</body>
+</html>

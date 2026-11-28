@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velas japonesas: guía completa — Bravo Trading</title>
+  <meta name="description" content="Aprende a leer velas japonesas: anatomía, cómo interpretar cuerpos y mechas, y los patrones más usados (doji, martillo, envolventes, estrellas).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/v2.css?v=8">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="lectura-barra" aria-hidden="true"><i id="lectura"></i></div>
+
+<!-- Piezas gráficas reutilizables: escudo de insignia y sus degradados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-naranja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="g-violeta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="g-turquesa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff0de"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+    <linearGradient id="g-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a0b"/></linearGradient>
+    <symbol id="escudo" viewBox="0 0 64 64">
+      <path d="M32 3 L57 12 V31 C57 47 46 57 32 61 C18 57 7 47 7 31 V12 Z"/>
+      <path d="M32 9 L51 16 V31 C51 43 43 51 32 55 C21 51 13 43 13 31 V16 Z" fill="rgba(0,0,0,.28)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="contenedor">
+    <div class="nav__barra vidrio">
+      <a class="marca" href="../index.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="24" y1="20" x2="24" y2="44"/><rect x="20.5" y="27" width="7" height="11" rx="1.5" stroke="none"/><line x1="40" y1="16" x2="40" y2="38"/><rect x="36.5" y="20" width="7" height="12" rx="1.5" stroke="none"/></g></svg>
+        Bravo <em>Trading</em>
+      </a>
+      <nav class="nav__enlaces">
+        <a href="../index.html#intermercado">Intermercado</a>
+        <a href="../index.html#niveles">Guías</a>
+        <a href="../index.html#sobre-mi">Sobre mí</a>
+        <a class="boton boton--naranja" href="#suscribete">Suscríbete gratis</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="guia-cab">
+    <div class="contenedor">
+      <p class="miga"><a href="../index.html">Inicio</a> / <a href="../index.html#niveles">Guías</a> / Velas japonesas</p>
+      <div class="guia-cab__fila">
+        <svg class="insignia insignia--grande" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="25" y1="18" x2="25" y2="46"/><rect x="20.5" y="25" width="9" height="14" rx="1.5" stroke="none"/><line x1="40" y1="14" x2="40" y2="40"/><rect x="35.5" y="19" width="9" height="13" rx="1.5" stroke="none"/></g></svg>
+        <div>
+          <span class="sobretitulo">// Nivel 03 · Principiante</span>
+          <h1>Velas japonesas: <span class="degradado">aprende a leer el precio</span></h1>
+        </div>
+      </div>
+      <p class="hero__bajada">Cada vela cuenta una pequeña historia de quién ganó la pelea entre compradores y vendedores. Cuando aprendes a leerla, el gráfico deja de ser un dibujo y empieza a hablarte.</p>
+      <div class="guia-meta"><span class="vidrio">12 min de lectura</span><span class="vidrio">8 patrones con ejemplo</span><span class="vidrio">Gratis</span></div>
+    </div>
+  </section>
+
+  <div class="contenedor guia">
+    <aside class="indice vidrio">
+      <strong>En esta guía</strong>
+      <ol>
+        <li><a href="#que-es">Qué es una vela</a></li>
+        <li><a href="#anatomia">Anatomía</a></li>
+        <li><a href="#como-leer">Cómo leerla</a></li>
+        <li><a href="#una-vela">Patrones de una vela</a></li>
+        <li><a href="#varias-velas">Patrones de dos y tres velas</a></li>
+        <li><a href="#contexto">El contexto manda</a></li>
+        <li><a href="#errores">Errores comunes</a></li>
+        <li><a href="#resumen">Resumen</a></li>
+      </ol>
+    </aside>
+
+    <article class="articulo">
+      <h2 id="que-es">Qué es una vela japonesa</h2>
+      <p>Una vela japonesa resume todo lo que hizo el precio durante un periodo de tiempo: un minuto, una hora, un día o una semana. Con un solo dibujo te muestra <strong>cuatro datos</strong>: dónde abrió el precio, dónde cerró, hasta dónde subió y hasta dónde bajó.</p>
+      <p>Se usan desde el siglo XVIII, cuando el comerciante japonés Munehisa Homma las ideó para seguir el precio del arroz. Hoy son la forma más usada de ver un gráfico en acciones, divisas, materias primas y criptomonedas.</p>
+
+      <h2 id="anatomia">Anatomía de una vela</h2>
+      <p>Toda vela tiene dos partes: el <strong>cuerpo</strong>, que va de la apertura al cierre, y las <strong>mechas</strong> (o sombras), que marcan el precio más alto y el más bajo del periodo.</p>
+      <figure class="figura vidrio">
+        <svg viewBox="0 0 640 300" role="img" aria-label="Anatomía de una vela alcista y una bajista" style="width:100%;height:auto;font-family:Inter,sans-serif;font-size:14px">
+          <!-- Vela alcista -->
+          <line x1="170" y1="30" x2="170" y2="250" stroke="var(--alza)" stroke-width="2.5"/>
+          <rect x="145" y="80" width="50" height="120" rx="3" fill="var(--alza)"/>
+          <g fill="var(--suave)" text-anchor="end">
+            <text x="125" y="60">Mecha superior</text>
+            <text x="125" y="145">Cuerpo</text>
+            <text x="125" y="230">Mecha inferior</text>
+          </g>
+          <g stroke="var(--borde)" stroke-dasharray="3 3">
+            <line x1="175" y1="30" x2="225" y2="30"/><line x1="198" y1="80" x2="225" y2="80"/>
+            <line x1="198" y1="200" x2="225" y2="200"/><line x1="175" y1="250" x2="225" y2="250"/>
+          </g>
+          <g fill="var(--texto)">
+            <text x="232" y="35">Máximo</text><text x="232" y="85" font-weight="600">Cierre</text>
+            <text x="232" y="205" font-weight="600">Apertura</text><text x="232" y="255">Mínimo</text>
+          </g>
+          <!-- Vela bajista -->
+          <line x1="470" y1="30" x2="470" y2="250" stroke="var(--baja)" stroke-width="2.5"/>
+          <rect x="445" y="80" width="50" height="120" rx="3" fill="var(--baja)"/>
+          <g stroke="var(--borde)" stroke-dasharray="3 3">
+            <line x1="475" y1="30" x2="525" y2="30"/><line x1="498" y1="80" x2="525" y2="80"/>
+            <line x1="498" y1="200" x2="525" y2="200"/><line x1="475" y1="250" x2="525" y2="250"/>
+          </g>
+          <g fill="var(--texto)">
+            <text x="532" y="35">Máximo</text><text x="532" y="85" font-weight="600">Apertura</text>
+            <text x="532" y="205" font-weight="600">Cierre</text><text x="532" y="255">Mínimo</text>
+          </g>
+          <text x="170" y="288" text-anchor="middle" fill="var(--alza)" font-weight="700">Vela alcista</text>
+          <text x="470" y="288" text-anchor="middle" fill="var(--baja)" font-weight="700">Vela bajista</text>
+        </svg>
+        <figcaption>En la vela alcista el cierre queda arriba de la apertura; en la bajista, abajo.</figcaption>
+      </figure>
+      <ul>
+        <li><strong class="alza">Vela alcista (verde):</strong> el precio cerró más arriba de donde abrió. Ganaron los compradores.</li>
+        <li><strong class="baja">Vela bajista (roja):</strong> el precio cerró más abajo de donde abrió. Ganaron los vendedores.</li>
+      </ul>
+
+      <h2 id="como-leer">Cómo leer una vela</h2>
+      <h3>El cuerpo mide la fuerza</h3>
+      <p>Un cuerpo grande indica que un lado dominó con claridad durante todo el periodo. Un cuerpo chico indica que la pelea quedó pareja: hubo movimiento, pero nadie logró imponerse.</p>
+      <h3>Las mechas muestran el rechazo</h3>
+      <p>Una mecha larga significa que el precio llegó hasta ahí, pero fue <strong>rechazado</strong> y se devolvió. Una mecha inferior larga dice que los vendedores empujaron hacia abajo y los compradores los hicieron retroceder. Una mecha superior larga dice lo contrario.</p>
+      <div class="clave vidrio">
+        <p><strong>Idea clave:</strong> no mires solo el color. Una vela verde con una mecha superior enorme puede ser más débil que una roja chica. Lo que importa es <em>dónde cerró</em> respecto de todo el recorrido.</p>
+      </div>
+
+      <h2 id="una-vela">Patrones de una vela</h2>
+      <p>En cada ejemplo, el recuadro punteado marca el patrón. Las velas anteriores muestran el contexto en el que aparece.</p>
+      <div class="patrones">
+        <div class="patron vidrio">
+          <h3>Doji <span class="senal senal--neutra">Indecisión</span></h3>
+          <svg class="velas" data-resalte="1" data-velas="40,48,38,46; 46,55,44,53; 53,60,51,58; 58,66,50,58.2"></svg>
+          <p>Abre y cierra prácticamente en el mismo precio. Ni compradores ni vendedores ganaron. Tras una subida larga puede avisar que la fuerza se está agotando.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Martillo <span class="senal senal--alza">Posible giro al alza</span></h3>
+          <svg class="velas" data-resalte="1" data-velas="70,72,60,62; 62,64,52,54; 54,56,45,47; 46,48,30,47.5"></svg>
+          <p>Cuerpo chico arriba y mecha inferior de al menos el doble del cuerpo, después de una caída. Los vendedores empujaron fuerte, pero los compradores recuperaron casi todo.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Estrella fugaz <span class="senal senal--baja">Posible giro a la baja</span></h3>
+          <svg class="velas" data-resalte="1" data-velas="30,38,28,36; 36,45,34,43; 43,52,41,50; 50.5,68,49,49.5"></svg>
+          <p>El espejo del martillo: cuerpo chico abajo y mecha superior larga, después de una subida. El precio intentó seguir subiendo y fue rechazado.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Marubozu <span class="senal senal--alza">Fuerza</span></h3>
+          <svg class="velas" data-resalte="1" data-velas="40,44,37,42; 42,45,39,41; 41,44,38,43; 43,63,43,63"></svg>
+          <p>Cuerpo grande sin mechas: abrió en el mínimo y cerró en el máximo. Un lado dominó de principio a fin. En rojo significa lo mismo, pero a favor de los vendedores.</p>
+        </div>
+      </div>
+
+      <h2 id="varias-velas">Patrones de dos y tres velas</h2>
+      <div class="patrones">
+        <div class="patron vidrio">
+          <h3>Envolvente alcista <span class="senal senal--alza">Giro al alza</span></h3>
+          <svg class="velas" data-resalte="2" data-velas="70,72,60,62; 62,64,54,56; 56,57,50,52; 50,62,49,61"></svg>
+          <p>Tras una caída, una vela verde cuyo cuerpo cubre por completo el cuerpo rojo anterior. Los compradores borraron en una vela todo lo que hicieron los vendedores.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Envolvente bajista <span class="senal senal--baja">Giro a la baja</span></h3>
+          <svg class="velas" data-resalte="2" data-velas="30,38,28,36; 36,44,34,42; 42,48,41,46; 48,50,37,38"></svg>
+          <p>Tras una subida, una vela roja que envuelve por completo el cuerpo verde anterior. Señal de que los vendedores tomaron el control.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Estrella de la mañana <span class="senal senal--alza">Giro al alza</span></h3>
+          <svg class="velas" data-resalte="3" data-velas="85,86,74,76; 75,76,58,60; 57,59,53,56; 57,74,56,72"></svg>
+          <p>Tres velas: una roja grande, una chica de indecisión y una verde grande que cierra por encima de la mitad de la primera. La caída pierde fuerza y se da vuelta.</p>
+        </div>
+        <div class="patron vidrio">
+          <h3>Estrella de la tarde <span class="senal senal--baja">Giro a la baja</span></h3>
+          <svg class="velas" data-resalte="3" data-velas="15,26,14,24; 25,42,24,40; 43,47,41,44; 43,44,26,28"></svg>
+          <p>El espejo de la anterior, en la parte alta de una subida: verde grande, vela chica y roja grande que cierra por debajo de la mitad de la primera.</p>
+        </div>
+      </div>
+
+      <h2 id="contexto">El contexto manda</h2>
+      <p>Un patrón aislado vale poco. Un martillo en medio de la nada es solo una vela con mecha. El mismo martillo <strong>sobre un soporte importante</strong> y después de una caída larga tiene mucho más sentido.</p>
+      <p>Antes de actuar sobre un patrón, hazte cuatro preguntas:</p>
+      <ul>
+        <li><strong>¿Dónde aparece?</strong> ¿Cerca de un soporte, una resistencia o un nivel que el mercado ya respetó antes?</li>
+        <li><strong>¿Qué venía haciendo el precio?</strong> Un patrón de giro necesita algo que girar: una tendencia previa.</li>
+        <li><strong>¿En qué temporalidad?</strong> Un patrón en el gráfico diario pesa mucho más que uno en el de 1 minuto.</li>
+        <li><strong>¿Hay confirmación?</strong> Espera a que la vela siguiente vaya en la dirección que sugiere el patrón.</li>
+      </ul>
+      <div class="clave vidrio">
+        <p>Los soportes y resistencias (nivel 01) y la tendencia (nivel 02) son justamente ese contexto. Junto con las velas, son la base de todo el análisis técnico.</p>
+      </div>
+
+      <h2 id="errores">Errores comunes</h2>
+      <p>En cada ejemplo, a la izquierda el error y a la derecha cómo hacerlo bien.</p>
+      <div class="casos">
+        <div class="caso-error vidrio">
+          <h3>Operar la vela antes de que cierre</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-alto="220" data-zonas="50:51.5:Soporte:sop" data-orden="compra:4:0.62:50" data-velas="70,71,65,66; 66,67,61,62; 62,63,57,58; 58,59,54,55; 55,55.5,50.5,51,0; 51,51.5,46,47; 47,48,44,45"></svg>
+              <p>A mitad de vela parece un martillo sobre el soporte y compras. Pero la vela no había terminado: cierra abajo, como una vela bajista fuerte, y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-alto="220" data-zonas="50:51.5:Soporte:sop" data-orden="compra:4:1:50:61.5" data-velas="70,71,65,66; 66,67,61,62; 62,63,57,58; 58,59,54,55; 55,56,50.5,55.8; 55.8,59,55,58.5; 58.5,62.5,58,62"></svg>
+              <p>Esperas el cierre: ahora sí es un martillo, con el cierre arriba y la mecha larga abajo. Compras y el precio llega al <strong>objetivo</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Ver patrones en todas partes</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-alto="220" data-zonas="60.5:62:Resistencia:res; 49:50.5:Soporte:sop" data-marcas="4:h:Envolvente:neutra" data-orden="compra:4:1:52.6" data-velas="55,57,53,54; 54,56,52.5,55.5; 55.5,57,54,54.5; 54.5,55,53,53.5; 53.5,56.5,53,56.2; 56.2,56.5,53,53.5; 53.5,54,51.5,52"></svg>
+              <p>Una envolvente alcista, pero en medio de la nada: lejos del soporte y de la resistencia. No hay motivo para que el precio gire ahí, y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-alto="220" data-zonas="60.5:62:Resistencia:res; 49:50.5:Soporte:sop" data-marcas="4:h:Envolvente:alza" data-orden="compra:4:1:49.4:60.5" data-velas="62,63,58,58.5; 58.5,59,54,55; 55,56,51,52; 52,52.5,50,50.5; 50.5,55.5,50,55.2; 55.2,58,55,57.5; 57.5,61,57,60.5"></svg>
+              <p>La misma envolvente, pero sobre el soporte y después de una caída. Compras con el objetivo en la resistencia y lo <strong>alcanzas</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Operar el patrón contra la tendencia</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-alto="220" data-marcas="8:l:Estrella fugaz:baja" data-orden="venta:8:1:66" data-velas="50,53,49,52.5; 52.5,56,52,55.5; 55.5,58,55,57.5; 57.5,58,54,54.5; 54.5,55,52.5,53.5; 53.5,58,53,57.5; 57.5,62,57,61.5; 61.5,63.5,61,62; 62,65.5,61.8,62.3; 62.3,66.5,62,66; 66,69,65.5,68.5"></svg>
+              <p>Ves una estrella fugaz y vendes, pero la tendencia es claramente alcista (nivel 02). Una sola vela no la da vuelta: el precio sigue subiendo y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-alto="220" data-marcas="9:l:Martillo:alza" data-orden="compra:9:1:56:66" data-velas="50,53,49,52.5; 52.5,56,52,55.5; 55.5,58,55,57.5; 57.5,58,54,54.5; 54.5,55,52.5,53.5; 53.5,58,53,57.5; 57.5,62,57,61.5; 61.5,63.5,61,62; 62,62.5,58.5,59; 59,59.6,56.5,59.4; 59.4,63,59,62.5; 62.5,67,62,66.5"></svg>
+              <p>Usas las velas a favor de la tendencia: esperas un retroceso y compras con el martillo que lo termina. El precio llega al <strong>objetivo</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Entrar sin stop loss</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-alto="220" data-zonas="49:50.5:Soporte:sop" data-marcas="3:l:Martillo:neutra" data-orden="compra:3:1:::-Sin stop, la pérdida sigue creciendo" data-velas="62,63,58,58.5; 58.5,59,55,55.5; 55.5,56,52,52.5; 52.5,53,49,52.6; 52.6,53,49.5,50; 50,50.5,46,46.5; 46.5,47,42,42.5; 42.5,43,38,38.5"></svg>
+              <p>El martillo falla y el soporte se rompe. Sin stop loss, cada vela te cuesta más y la pregunta pasa a ser «¿cuándo salgo?», justo cuando peor decides.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-alto="220" data-zonas="49:50.5:Soporte:sop" data-marcas="3:l:Martillo:neutra" data-orden="compra:3:1:48.5::+Stop tocado, pérdida pequeña" data-velas="62,63,58,58.5; 58.5,59,55,55.5; 55.5,56,52,52.5; 52.5,53,49,52.6; 52.6,53,49.5,50; 50,50.5,46,46.5; 46.5,47,42,42.5; 42.5,43,38,38.5"></svg>
+              <p>El mismo martillo falla igual, pero tu stop bajo la mecha te saca con una <strong>pérdida pequeña y decidida de antemano</strong>. Ningún patrón acierta siempre.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="resumen">Resumen</h2>
+      <ul>
+        <li>Cada vela muestra apertura, cierre, máximo y mínimo de un periodo.</li>
+        <li>El cuerpo mide la fuerza; las mechas, el rechazo.</li>
+        <li>Los patrones son pistas, no certezas: valen en contexto y con confirmación.</li>
+        <li>Siempre con gestión de riesgo.</li>
+      </ul>
+    
+      <div class="completado vidrio">
+        <svg class="insignia" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-oro)"/><path d="M21 33 L29 41 L44 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <small>NIVEL 03 COMPLETADO</small>
+          <b>Ya sabes leer una vela.</b>
+          <span class="suave">Siguiente: <strong>Nivel 04 · Indicadores técnicos</strong> (próximamente). Suscríbete y te aviso cuando salga.</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <section class="seccion" id="suscribete">
+    <div class="contenedor">
+      <div class="suscribete vidrio">
+        <span class="sobretitulo">// Llévate esta guía</span>
+        <h2>Descarga la guía <span class="degradado">en PDF</span></h2>
+        <p>Déjame tu correo y te mando esta guía en PDF, más un aviso cada vez que publique una guía nueva.</p>
+        <form class="formulario vidrio" data-maqueta>
+          <input type="email" name="correo" placeholder="tu@correo.com" required aria-label="Tu correo">
+          <button class="boton boton--naranja" type="submit">Enviarme el PDF</button>
+        </form>
+        <p class="formulario__ok">✓ (Maqueta) Aquí se enviaría el PDF.</p>
+        <p class="formulario__nota">Tus datos no se comparten con nadie.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie__fila">
+      <span class="marca">Bravo <em>Trading</em></span>
+      <div class="pie__enlaces"><a href="../index.html#niveles">Guías</a><a href="../index.html#sobre-mi">Sobre mí</a><a href="mailto:contacto@bravotrading.cl">Contacto</a></div>
+    </div>
+    <p class="aviso vidrio"><strong>Aviso legal.</strong> El contenido de Bravo Trading es solo educativo e informativo y no constituye asesoría ni recomendación de inversión, ni una oferta para comprar o vender instrumentos financieros. Operar en los mercados implica riesgo de pérdida, incluso mayor al capital invertido en productos apalancados. Los resultados pasados no garantizan resultados futuros. Los gráficos de esta página son ilustrativos.</p>
+    <p style="margin-top:18px">© 2026 Bravo Trading</p>
+  </div>
+</footer>
+
+<script src="../assets/velas.js?v=8"></script>
+<script src="../assets/v2.js?v=8"></script>
+</body>
+</html>
