@@ -26,3 +26,6 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [ ] Validar el correo del formulario: hoy acepta `algo@algo` sin dominio; exigir un dominio válido con punto y extensión (aviso de Kenno, 2026-11-28)
 - [ ] Dominio `bravotrading.me` (GitHub Student Pack): falta configurar el DNS donde está registrado
 - [ ] SEO: sitemap, Google Search Console, vista previa al compartir (Open Graph)
+
+## Orden del proyecto
+- [ ] Estructurar los directorios: separar `assets/` en `css/`, `js/` e `img/`; renombrar `v2.css` y `v2.js` con nombres que no dependan de la versión; traer al repo los scripts que generan las guías (hoy viven fuera, en una carpeta temporal) en `herramientas/`; agregar un `README.md` (pedido de Kenno, 2026-11-28)
