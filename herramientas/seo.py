@@ -11,7 +11,7 @@ import html, json, pathlib, re, subprocess, sys
 from urllib.parse import urlparse
 
 raiz = pathlib.Path(__file__).resolve().parents[1]
-BASE = "https://ramadben.github.io/bravo-trading/"
+BASE = "https://bravotrading.me/"
 if "--base" in sys.argv:
     BASE = sys.argv[sys.argv.index("--base") + 1].rstrip("/") + "/"
 

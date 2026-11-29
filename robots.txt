@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /bravo-trading/herramientas/
+Disallow: /herramientas/
 
-Sitemap: https://ramadben.github.io/bravo-trading/sitemap.xml
+Sitemap: https://bravotrading.me/sitemap.xml
