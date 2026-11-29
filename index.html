@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/sitio.css?v=19">
+  <link rel="stylesheet" href="assets/css/sitio.css?v=20">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -219,7 +219,17 @@
   <!-- SOBRE MÍ -->
   <section class="seccion" id="sobre-mi" style="padding-top:40px">
     <div class="contenedor sobre">
-      <div class="sobre__foto vidrio revelar">Aquí va tu foto<br>(formato vertical)</div>
+      <!-- Cuando esté la foto: <div class="sobre__foto vidrio revelar"><img src="assets/img/bravo.jpg" alt="Benjamín Bravo" width="800" height="1000"></div> -->
+      <div class="sobre__foto sobre__ficha vidrio revelar">
+        <div class="ficha__monograma" aria-hidden="true">BB</div>
+        <p class="ficha__nombre">Benjamín Bravo</p>
+        <p class="ficha__rol">Trader y analista de mercados</p>
+        <dl class="ficha__datos">
+          <div><dt>En los mercados</dt><dd>Desde 2021</dd></div>
+          <div><dt>Lo que opero</dt><dd>Oro y USDCLP</dd></div>
+          <div><dt>Fondeado en</dt><dd>The5ers</dd></div>
+        </dl>
+      </div>
       <div class="sobre__texto revelar retraso-1">
         <span class="sobretitulo">// Sobre mí</span>
         <h2>Hola, soy <span class="degradado">Benjamín Bravo</span></h2>
@@ -265,6 +275,6 @@
   </div>
 </footer>
 
-<script src="assets/js/sitio.js?v=19"></script>
+<script src="assets/js/sitio.js?v=20"></script>
 </body>
 </html>
