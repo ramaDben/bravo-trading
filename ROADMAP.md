@@ -11,7 +11,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] 06 Gestión de riesgo (revisada por Bravo, 2026-11-29)
 
 ## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
-- [ ] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage)
+- [x] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage) — hecho en la rama `progreso-guias` (2026-11-29)
 - [ ] Quitar los candados cuando estén las 6 guías
 - [ ] Un PDF o lista de chequeo por guía como opción para dejar el correo
 

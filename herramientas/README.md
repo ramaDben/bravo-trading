@@ -21,6 +21,7 @@ Sirven como referencia y como plantilla para la próxima guía.
 | `crear_inter.py`, `datos_inter.py` | Guía 05 Intermercado y mapa de la portada |
 | `crear_riesgo.py`, `datos_riesgo.py` | Guía 06 Gestión de riesgo y simulador de lote |
 | `reordenar.py`, `temas.py` | Orden de niveles en la portada y temas de color |
+| `progreso.py` | Botón «Marcar como completado» y barra «X de 6» (localStorage `bt-progreso`) |
 
 Los `datos_*.py` sí se pueden reutilizar: arman series de velas con
 `serie(tramos, semilla, ...)` y `texto(velas)` las deja en el formato de `data-velas`.
