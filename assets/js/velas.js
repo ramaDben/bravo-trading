@@ -54,201 +54,252 @@
     return r;
   }
 
-  function preparar(svg) {
-    const velas = svg.dataset.velas.split(";").map(s => s.trim()).filter(Boolean)
-      .map(s => s.split(",").map(Number));
-    // data-calentar="N": las N primeras velas solo sirven para calcular los indicadores (no se dibujan)
-    const previasV = velas.splice(0, Number(svg.dataset.calentar || 0));
-    const previas = previasV.map(v => v[3]);
-    const N0 = previas.length;
-    // medias: data-medias="ema:20; ema:50"; bandas de Bollinger: data-bandas="20:2"
-    // panel inferior: data-panel="rsi:14" o "macd:12:26:9" (alto con data-panel-alto)
-    const medias = (svg.dataset.medias || "").split(";").map(s => s.trim()).filter(Boolean)
-      .map((s, k) => { const [tipo, n, c] = s.split(":"); return { tipo, n: +n, c: c || k + 1 }; });   // tercer campo opcional: color 1-3
-    const bandas = svg.dataset.bandas ? svg.dataset.bandas.split(":").map(Number) : null;
-    const panel = svg.dataset.panel ? (() => { const [tipo, ...p] = svg.dataset.panel.split(":"); return { tipo, p: p.map(Number) }; })() : null;
-    const altoPanel = panel ? Number(svg.dataset.panelAlto || 100) : 0;
-    // canal ATR: data-canal="ema:atr:veces"
-    const canal = svg.dataset.canal ? svg.dataset.canal.split(":").map(Number) : null;
-    const hayInd = !!(medias.length || bandas || panel || canal);
-    function calcular(cierres, hl) {
-      const r = { medias: medias.map(m => (m.tipo === "sma" ? sma : ema)(cierres, m.n)) };
-      if (bandas) {
-        const [n, d] = bandas, mid = sma(cierres, n), sd = desv(cierres, n);
-        r.bandas = [mid.map((m, i) => m === null ? null : m + d * sd[i]), mid, mid.map((m, i) => m === null ? null : m - d * sd[i])];
-      }
-      if (canal) {
-        const [ne, na, k] = canal, e = ema(cierres, ne), a = atrF(hl, cierres, na);
-        r.canal = [e.map((x, i) => a[i] === null ? null : x + k * a[i]), e.map((x, i) => a[i] === null ? null : x - k * a[i])];
-      }
-      if (panel && panel.tipo === "rsi") r.panel = [rsi(cierres, panel.p[0] || 14)];
-      if (panel && panel.tipo === "macd") {
-        const [a = 12, b = 26, c = 9] = panel.p, ea = ema(cierres, a), eb = ema(cierres, b);
-        const m = ea.map((x, i) => x - eb[i]), s = ema(m, c);
-        r.panel = [m, s, m.map((x, i) => x - s[i])];
-      }
-      return r;
+  // indicadores pedidos en el gráfico: medias, bandas de Bollinger, canal ATR y panel (RSI o MACD)
+  function bandasDe([n, d], cierres) {
+    const mid = sma(cierres, n), sd = desv(cierres, n);
+    return [mid.map((m, i) => m === null ? null : m + d * sd[i]), mid, mid.map((m, i) => m === null ? null : m - d * sd[i])];
+  }
+  function canalDe([ne, na, k], cierres, hl) {
+    const e = ema(cierres, ne), a = atrF(hl, cierres, na);
+    return [e.map((x, i) => a[i] === null ? null : x + k * a[i]), e.map((x, i) => a[i] === null ? null : x - k * a[i])];
+  }
+  const PANELES = {
+    rsi: (p, cierres) => [rsi(cierres, p[0] || 14)],
+    macd: (p, cierres) => {
+      const [a = 12, b = 26, c = 9] = p, ea = ema(cierres, a), eb = ema(cierres, b);
+      const m = ea.map((x, i) => x - eb[i]), s = ema(m, c);
+      return [m, s, m.map((x, i) => x - s[i])];
     }
-    const final = hayInd ? calcular(previas.concat(velas.map(v => v[3])), previasV.concat(velas).map(v => [v[1], v[2]])) : null;
-    const visibles = a => a.slice(N0).filter(x => x !== null);
-    const resalte = Number(svg.dataset.resalte || 0);
-    const alto = Number(svg.dataset.alto || 170);
-    const paso = Number(svg.dataset.paso || 34);
-    const anchoVela = paso * 0.62;
-    const margen = 14;
+  };
+  function calcularIndicadores(cfg, cierres, hl) {
+    const r = { medias: cfg.medias.map(m => (m.tipo === "sma" ? sma : ema)(cierres, m.n)) };
+    if (cfg.bandas) r.bandas = bandasDe(cfg.bandas, cierres);
+    if (cfg.canal) r.canal = canalDe(cfg.canal, cierres, hl);
+    if (cfg.panel && PANELES[cfg.panel.tipo]) r.panel = PANELES[cfg.panel.tipo](cfg.panel.p, cierres);
+    return r;
+  }
 
-    // orden simulada opcional: data-orden="venta|compra:vela:momento:sl:tp:texto"
-    //   vela: índice de la vela donde se entra; momento: 0 a 1 dentro de esa vela (1 = al cierre)
-    //   sl y tp pueden ir vacíos; texto (opcional) reemplaza el aviso final: «+…» en verde, «-…» en rojo
-    const orden = svg.dataset.orden ? (() => {
-      const [lado, vela, momento, sl, tp, texto] = svg.dataset.orden.split(":");
-      return { venta: lado === "venta", vela: +vela, momento: +momento,
-               sl: sl ? +sl : null, tp: tp ? +tp : null, texto: texto || "" };
-    })() : null;
-    // marcas opcionales sobre máximos o mínimos: data-marcas="vela:h|l:Texto:alza|baja|neutra; ..."
-    const marcas = (svg.dataset.marcas || "").split(";").map(s => s.trim()).filter(Boolean)
-      .map(s => { const [i, lado, t, k] = s.split(":"); return { i: +i, arriba: lado === "h", t, k: k || "neutra" }; });
-    // líneas de tendencia opcionales: data-lineas="vela1:precio1:vela2:precio2:alza|baja|mal:Texto; ..."
-    const lineas = (svg.dataset.lineas || "").split(";").map(s => s.trim()).filter(Boolean)
-      .map(s => { const [i1, p1, i2, p2, k, t] = s.split(":"); return { i1: +i1, p1: +p1, i2: +i2, p2: +p2, k: k || "alza", t: t || "" }; });
-    const extra = orden ? 70 : 0;   // espacio a la derecha para las etiquetas de la orden
-    const sup = (orden ? 24 : 0) + (marcas.length ? 12 : 0);  // espacio arriba (resultado, marcas)
-    const inf = marcas.length ? 12 : 0;
-    const ancho = margen * 2 + paso * velas.length + extra;
+  // --- lectura de los data-* del gráfico ---
+  // «a:b; c:d» → una entrada por cada parte separada por «;», ya cortada en «:»
+  function lista(texto, f) {
+    return (texto || "").split(";").map(s => s.trim()).filter(Boolean).map((s, k) => f(s.split(":"), k));
+  }
+  const numeros = texto => texto ? texto.split(":").map(Number) : null;
+  function leerPanel(texto) {
+    if (!texto) return null;
+    const [tipo, ...p] = texto.split(":");
+    return { tipo, p: p.map(Number) };
+  }
+  // orden simulada: data-orden="venta|compra:vela:momento:sl:tp:texto"
+  //   vela: índice de la vela donde se entra; momento: 0 a 1 dentro de esa vela (1 = al cierre)
+  //   sl y tp pueden ir vacíos; texto (opcional) reemplaza el aviso final: «+…» en verde, «-…» en rojo
+  function leerOrden(texto) {
+    if (!texto) return null;
+    const [lado, vela, momento, sl, tp, aviso] = texto.split(":");
+    return { venta: lado === "venta", vela: +vela, momento: +momento,
+             sl: sl ? +sl : null, tp: tp ? +tp : null, texto: aviso || "" };
+  }
+  function leerDatos(svg) {
+    const ds = svg.dataset;
+    const velas = ds.velas.split(";").map(s => s.trim()).filter(Boolean).map(s => s.split(",").map(Number));
+    const cfg = {
+      // medias: data-medias="ema:20; ema:50" (tercer campo opcional: color 1-3)
+      medias: lista(ds.medias, ([tipo, n, c], k) => ({ tipo, n: +n, c: c || k + 1 })),
+      bandas: numeros(ds.bandas),   // bandas de Bollinger: data-bandas="20:2"
+      panel: leerPanel(ds.panel),   // panel inferior: data-panel="rsi:14" o "macd:12:26:9" (alto con data-panel-alto)
+      canal: numeros(ds.canal)      // canal ATR: data-canal="ema:atr:veces"
+    };
+    return {
+      svg, velas, cfg,
+      // data-calentar="N": las N primeras velas solo sirven para calcular los indicadores (no se dibujan)
+      previasV: velas.splice(0, Number(ds.calentar || 0)),
+      hayInd: [cfg.medias.length, cfg.bandas, cfg.panel, cfg.canal].some(Boolean),
+      altoPanel: cfg.panel ? Number(ds.panelAlto || 100) : 0,
+      resalte: Number(ds.resalte || 0),
+      alto: Number(ds.alto || 170),
+      paso: Number(ds.paso || 34),
+      orden: leerOrden(ds.orden),
+      // marcas sobre máximos o mínimos: data-marcas="vela:h|l:Texto:alza|baja|neutra; ..."
+      marcas: lista(ds.marcas, ([i, lado, t, k]) => ({ i: +i, arriba: lado === "h", t, k: k || "neutra" })),
+      // líneas de tendencia: data-lineas="vela1:precio1:vela2:precio2:alza|baja|mal:Texto; ..."
+      lineas: lista(ds.lineas, ([i1, p1, i2, p2, k, t]) => ({ i1: +i1, p1: +p1, i2: +i2, p2: +p2, k: k || "alza", t: t || "" })),
+      // zonas: data-zonas="desde:hasta:Etiqueta:tipo; ..." (tipo: sop | res | rol)
+      zonas: lista(ds.zonas, ([a, b, t, k]) => ({ a: +a, b: +b, t, k: k || "sop" }))
+    };
+  }
 
-    // zonas opcionales: data-zonas="desde:hasta:Etiqueta:tipo; ..." (tipo: sop | res | rol)
-    const zonas = (svg.dataset.zonas || "").split(";").map(s => s.trim()).filter(Boolean)
-      .map(s => { const [a, b, t, k] = s.split(":"); return { a: +a, b: +b, t, k: k || "sop" }; });
-
+  // --- medidas: ancho, márgenes y escala de precios ---
+  function espacios(G) {
+    const conOrden = !!G.orden, conMarcas = G.marcas.length > 0;
+    G.margen = 14;
+    G.anchoVela = G.paso * 0.62;
+    G.extra = conOrden ? 70 : 0;   // espacio a la derecha para las etiquetas de la orden
+    G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 : 0);  // espacio arriba (resultado, marcas)
+    G.inf = conMarcas ? 12 : 0;
+    G.ancho = G.margen * 2 + G.paso * G.velas.length + G.extra;
+  }
+  function escalar(G) {
+    espacios(G);
+    const { velas, orden, zonas, alto, paso, N0 } = G;
+    G.visibles = a => a.slice(N0).filter(x => x !== null);
+    const todas = G.previasV.concat(velas), f = G.hayInd
+      ? calcularIndicadores(G.cfg, todas.map(v => v[3]), todas.map(v => [v[1], v[2]])) : null;
+    G.final = f;
     const niveles = orden ? [orden.sl, orden.tp].filter(n => n !== null) : [];
-    const lineasInd = final ? [...final.medias, ...(final.bandas || []), ...(final.canal || [])].flatMap(visibles) : [];
+    const lineasInd = f ? [...f.medias, ...(f.bandas || []), ...(f.canal || [])].flatMap(G.visibles) : [];
     const max = Math.max(...velas.map(v => v[1]), ...zonas.map(z => z.b + 1), ...niveles.map(n => n + 0.5), ...lineasInd);
     const min = Math.min(...velas.map(v => v[2]), ...zonas.map(z => z.a - 1), ...niveles.map(n => n - 0.5), ...lineasInd);
     const rango = (max - min) || 1;
-    const y = p => margen + sup + (max - p) / rango * (alto - margen * 2 - sup - inf);
+    G.y = p => G.margen + G.sup + (max - p) / rango * (alto - G.margen * 2 - G.sup - G.inf);
+    G.cx = i => G.margen + i * paso + paso / 2;
+  }
 
-    svg.setAttribute("viewBox", `0 0 ${ancho} ${alto + altoPanel}`);
+  // --- piezas fijas del gráfico ---
+  function rotular(G) {
+    const { svg } = G;
+    svg.setAttribute("viewBox", `0 0 ${G.ancho} ${G.alto + G.altoPanel}`);
     svg.setAttribute("role", "img");
-    if (!svg.hasAttribute("aria-label")) {
-      // texto alternativo: etiqueta del lado (si es una comparación) + pie de la figura
-      const lado = svg.closest(".lado"), fig = svg.closest("figure");
-      const tag = lado && lado.querySelector(".lado__tag, .mini__nombre");
-      const pie = fig && fig.querySelector("figcaption");
-      const partes = [tag && tag.textContent.trim(), pie && pie.textContent.trim()].filter(Boolean);
-      svg.setAttribute("aria-label", "Gráfico de velas de ejemplo" + (partes.length ? ". " + partes.join(". ") : ""));
-    }
-
+    if (svg.hasAttribute("aria-label")) return;
+    // texto alternativo: etiqueta del lado (si es una comparación) + pie de la figura
+    const lado = svg.closest(".lado"), fig = svg.closest("figure");
+    const tag = lado && lado.querySelector(".lado__tag, .mini__nombre");
+    const pie = fig && fig.querySelector("figcaption");
+    const partes = [tag && tag.textContent.trim(), pie && pie.textContent.trim()].filter(Boolean);
+    svg.setAttribute("aria-label", "Gráfico de velas de ejemplo" + (partes.length ? ". " + partes.join(". ") : ""));
+  }
+  function dibujarFondo(G) {
+    const { svg, alto, ancho, margen, y } = G;
     if (svg.dataset.rejilla !== "no") {
       for (let i = 1; i < 4; i++) {
         const yy = margen + i * (alto - margen * 2) / 4;
         svg.appendChild(el("line", { x1: 0, x2: ancho, y1: yy, y2: yy, class: "rejilla-linea" }));
       }
     }
-
-    zonas.forEach(z => {
+    G.zonas.forEach(z => {
       svg.appendChild(el("rect", { x: 0, y: y(z.b), width: ancho, height: Math.max(y(z.a) - y(z.b), 2), class: "zona zona--" + z.k }));
     });
-
-    let marco = null;
-    const desde = velas.length - resalte;
-    if (resalte > 0) {
-      const sub = velas.slice(desde);
-      const top = y(Math.max(...sub.map(v => v[1]))) - 8;
-      const bot = y(Math.min(...sub.map(v => v[2]))) + 8;
-      marco = el("rect", {
-        x: margen + desde * paso + 2, y: top, width: paso * resalte - 4, height: bot - top,
-        rx: 8, class: "resalte"
-      });
-      svg.appendChild(marco);
-    }
-
-    const piezas = velas.map(([o, h, l, c], i) => {
-      const cx = margen + i * paso + paso / 2;
+  }
+  // marco de las velas finales (el patrón)
+  function crearMarco(G) {
+    const { velas, resalte, paso, margen, y } = G;
+    G.desde = velas.length - resalte;
+    if (!(resalte > 0)) return null;
+    const sub = velas.slice(G.desde);
+    const top = y(Math.max(...sub.map(v => v[1]))) - 8;
+    const bot = y(Math.min(...sub.map(v => v[2]))) + 8;
+    const marco = el("rect", {
+      x: margen + G.desde * paso + 2, y: top, width: paso * resalte - 4, height: bot - top,
+      rx: 8, class: "resalte"
+    });
+    G.svg.appendChild(marco);
+    return marco;
+  }
+  // ruta del precio: la vela alcista suele marcar primero el mínimo; la bajista, el máximo.
+  // Un quinto valor la fuerza: 1 = primero el máximo, 0 = primero el mínimo.
+  function rutaDe([o, h, l, c, primero]) {
+    if (primero === 1) return [o, h, l, c];
+    if (primero === 0) return [o, l, h, c];
+    return c >= o ? [o, l, h, c] : [o, h, l, c];
+  }
+  function crearPiezas(G) {
+    const { svg, anchoVela, desde, resalte } = G;
+    return G.velas.map((v, i) => {
+      const [o, h, l, c] = v, cx = G.cx(i);
       const mecha = el("line", { x1: cx, x2: cx, "stroke-width": 1.6 });
       const cuerpo = el("rect", { x: cx - anchoVela / 2, width: anchoVela, rx: 1.5 });
       svg.append(mecha, cuerpo);
-      // ruta del precio: la vela alcista suele marcar primero el mínimo; la bajista, el máximo.
-      // Un quinto valor la fuerza: 1 = primero el máximo, 0 = primero el mínimo.
-      const primero = velas[i][4];
-      const ruta = primero === 1 ? [o, h, l, c] : primero === 0 ? [o, l, h, c] : c >= o ? [o, l, h, c] : [o, h, l, c];
-      return { o, h, l, c, mecha, cuerpo, ruta, patron: i >= desde && resalte > 0 };
+      return { o, h, l, c, mecha, cuerpo, ruta: rutaDe(v), patron: i >= desde && resalte > 0 };
     });
+  }
 
-    // indicadores: medias y bandas sobre el precio; RSI o MACD en el panel inferior
-    const cxI = i => margen + i * paso + paso / 2;
-    const ind = { medias: [], bandas: [], canal: [], panel: [], hist: [] };
-    let yP = null;
-    if (hayInd) {
-      if (bandas) ind.bandas = [0, 1, 2].map(k => { const l = el("polyline", { class: "ind ind-banda" + (k === 1 ? " ind-banda--media" : "") }); svg.appendChild(l); return l; });
-      if (canal) ind.canal = [0, 1].map(() => { const l = el("polyline", { class: "ind ind-canal" }); svg.appendChild(l); return l; });
-      ind.medias = medias.map(m => { const l = el("polyline", { class: "ind ind-media ind-media--" + m.c }); svg.appendChild(l); return l; });
-      if (panel) {
-        const top = alto + 6, bot = alto + altoPanel - 6;
-        svg.appendChild(el("line", { x1: 0, x2: ancho, y1: alto, y2: alto, class: "panel-borde" }));
-        const titulo = el("text", { x: margen, y: top + 11, class: "panel-titulo" });
-        let lo, hi;
-        if (panel.tipo === "rsi") {
-          const vs = visibles(final.panel[0]);   // escala ajustada: siempre muestra 30 y 70
-          lo = Math.min(20, Math.min(...vs) - 5); hi = Math.max(80, Math.max(...vs) + 5);
-          titulo.textContent = "RSI " + (panel.p[0] || 14);
-        } else {
-          const vs = final.panel.flatMap(visibles), m = Math.max(...vs.map(Math.abs)) || 1;
-          lo = Math.min(0, ...vs) - m * .12; hi = Math.max(0, ...vs) + m * .12;
-          titulo.textContent = "MACD " + [panel.p[0] || 12, panel.p[1] || 26, panel.p[2] || 9].join(" ");
-        }
-        yP = v => top + 16 + (hi - v) / (hi - lo) * (bot - top - 16);
-        const nivel = (v, cls, txt) => {
-          svg.appendChild(el("line", { x1: 0, x2: ancho - extra, y1: yP(v), y2: yP(v), class: "panel-nivel " + cls }));
-          if (txt) { const t = el("text", { x: ancho - extra - 4, y: yP(v) - 3, "text-anchor": "end", class: "panel-texto" }); t.textContent = txt; svg.appendChild(t); }
-        };
-        if (panel.tipo === "rsi") { nivel(70, "panel-nivel--res", "70"); nivel(50, "panel-nivel--medio", "50"); nivel(30, "panel-nivel--sop", "30"); }
-        else {
-          nivel(0, "", "0");
-          ind.hist = velas.map((_, i) => { const r = el("rect", { x: cxI(i) - anchoVela / 2, width: anchoVela, class: "ind-hist" }); svg.appendChild(r); return r; });
-        }
-        svg.appendChild(titulo);
-        const clases = panel.tipo === "rsi" ? ["ind-rsi"] : ["ind-macd", "ind-senal"];
-        ind.panel = clases.map(c => { const l = el("polyline", { class: "ind " + c }); svg.appendChild(l); return l; });
-      }
+  // indicadores: medias y bandas sobre el precio; RSI o MACD en el panel inferior
+  function escalaPanel(G) {
+    const { final, visibles } = G, panel = G.cfg.panel;
+    if (panel.tipo === "rsi") {
+      const vs = visibles(final.panel[0]);   // escala ajustada: siempre muestra 30 y 70
+      return { lo: Math.min(20, Math.min(...vs) - 5), hi: Math.max(80, Math.max(...vs) + 5), nombre: "RSI " + (panel.p[0] || 14) };
     }
-    // líneas en el panel entre dos velas (divergencias): data-panel-lineas="vela1:vela2:alza|baja"
-    const lineasPanel = (svg.dataset.panelLineas || "").split(";").map(s => s.trim()).filter(Boolean).map(s => {
-      const [i1, i2, k] = s.split(":");
-      const v = final.panel[0];
-      const l = el("line", { x1: cxI(+i1), y1: yP(v[N0 + +i1]), x2: cxI(+i2), y2: yP(v[N0 + +i2]), class: "panel-linea directriz--" + (k || "baja") });
-      svg.appendChild(l);
+    const vs = final.panel.flatMap(visibles), m = Math.max(...vs.map(Math.abs)) || 1;
+    return { lo: Math.min(0, ...vs) - m * .12, hi: Math.max(0, ...vs) + m * .12,
+             nombre: "MACD " + [panel.p[0] || 12, panel.p[1] || 26, panel.p[2] || 9].join(" ") };
+  }
+  function crearPanel(G, ind, linea) {
+    const { svg, alto, ancho, extra, margen } = G, rsiPanel = G.cfg.panel.tipo === "rsi";
+    const top = alto + 6, bot = alto + G.altoPanel - 6;
+    svg.appendChild(el("line", { x1: 0, x2: ancho, y1: alto, y2: alto, class: "panel-borde" }));
+    const titulo = el("text", { x: margen, y: top + 11, class: "panel-titulo" });
+    const { lo, hi, nombre } = escalaPanel(G);
+    titulo.textContent = nombre;
+    const yP = G.yP = v => top + 16 + (hi - v) / (hi - lo) * (bot - top - 16);
+    const nivel = (v, cls, txt) => {
+      svg.appendChild(el("line", { x1: 0, x2: ancho - extra, y1: yP(v), y2: yP(v), class: "panel-nivel " + cls }));
+      if (txt) { const t = el("text", { x: ancho - extra - 4, y: yP(v) - 3, "text-anchor": "end", class: "panel-texto" }); t.textContent = txt; svg.appendChild(t); }
+    };
+    if (rsiPanel) { nivel(70, "panel-nivel--res", "70"); nivel(50, "panel-nivel--medio", "50"); nivel(30, "panel-nivel--sop", "30"); }
+    else {
+      nivel(0, "", "0");
+      ind.hist = G.velas.map((_, i) => { const r = el("rect", { x: G.cx(i) - G.anchoVela / 2, width: G.anchoVela, class: "ind-hist" }); svg.appendChild(r); return r; });
+    }
+    svg.appendChild(titulo);
+    ind.panel = (rsiPanel ? ["ind-rsi"] : ["ind-macd", "ind-senal"]).map(c => linea("ind " + c));
+  }
+  function crearIndicadores(G) {
+    const ind = { medias: [], bandas: [], canal: [], panel: [], hist: [] };
+    G.yP = null;
+    if (!G.hayInd) return ind;
+    const { svg, cfg } = G;
+    const linea = cls => { const l = el("polyline", { class: cls }); svg.appendChild(l); return l; };
+    if (cfg.bandas) ind.bandas = [0, 1, 2].map(k => linea("ind ind-banda" + (k === 1 ? " ind-banda--media" : "")));
+    if (cfg.canal) ind.canal = [0, 1].map(() => linea("ind ind-canal"));
+    ind.medias = cfg.medias.map(m => linea("ind ind-media ind-media--" + m.c));
+    if (cfg.panel) crearPanel(G, ind, linea);
+    return ind;
+  }
+  // líneas en el panel entre dos velas (divergencias): data-panel-lineas="vela1:vela2:alza|baja"
+  function crearLineasPanel(G) {
+    return lista(G.svg.dataset.panelLineas, ([i1, i2, k]) => {
+      const v = G.final.panel[0], yP = G.yP;
+      const l = el("line", { x1: G.cx(+i1), y1: yP(v[G.N0 + +i1]), x2: G.cx(+i2), y2: yP(v[G.N0 + +i2]), class: "panel-linea directriz--" + (k || "baja") });
+      G.svg.appendChild(l);
       return { g: l, desde: Math.max(+i1, +i2) };
     });
-    // redibuja los indicadores con el precio en curso de la vela k
-    function indicadores(k, actual) {
-      if (!hayInd) return;
-      const hechas = previasV.concat(velas.slice(0, k));
-      const cierres = hechas.map(v => v[3]), hl = hechas.map(v => [v[1], v[2]]);
-      if (k < velas.length && actual) { cierres.push(actual.precio); hl.push([actual.hi, actual.lo]); }
-      const r = calcular(cierres, hl), n = cierres.length - N0;
-      const puntos = (arr, yy) => {
-        let p = "";
-        for (let i = 0; i < n; i++) { const v = arr[N0 + i]; if (v !== null && v !== undefined) p += cxI(i) + "," + yy(v).toFixed(1) + " "; }
-        return p;
-      };
-      ind.medias.forEach((l, j) => l.setAttribute("points", puntos(r.medias[j], y)));
-      ind.bandas.forEach((l, j) => l.setAttribute("points", puntos(r.bandas[j], y)));
-      ind.canal.forEach((l, j) => l.setAttribute("points", puntos(r.canal[j], y)));
-      ind.panel.forEach((l, j) => l.setAttribute("points", puntos(r.panel[j], yP)));
-      ind.hist.forEach((rc, i) => {
-        const v = i < n ? r.panel[2][N0 + i] : null;
-        if (v === null || v === undefined) { rc.style.opacity = 0; return; }
-        rc.style.opacity = 1;
-        rc.setAttribute("y", Math.min(yP(v), yP(0)));
-        rc.setAttribute("height", Math.max(Math.abs(yP(v) - yP(0)), 1));
-        rc.setAttribute("class", "ind-hist " + (v >= 0 ? "ind-hist--alza" : "ind-hist--baja"));
-      });
-    }
+  }
+  // redibuja los indicadores con el precio en curso de la vela k
+  function puntos(G, arr, yy, n) {
+    let p = "";
+    for (let i = 0; i < n; i++) { const v = arr[G.N0 + i]; if (v !== null && v !== undefined) p += G.cx(i) + "," + yy(v).toFixed(1) + " "; }
+    return p;
+  }
+  function pintarHist(G, hist, r, n) {
+    const yP = G.yP;
+    hist.forEach((rc, i) => {
+      const v = i < n ? r.panel[2][G.N0 + i] : null;
+      if (v === null || v === undefined) { rc.style.opacity = 0; return; }
+      rc.style.opacity = 1;
+      rc.setAttribute("y", Math.min(yP(v), yP(0)));
+      rc.setAttribute("height", Math.max(Math.abs(yP(v) - yP(0)), 1));
+      rc.setAttribute("class", "ind-hist " + (v >= 0 ? "ind-hist--alza" : "ind-hist--baja"));
+    });
+  }
+  function actualizarIndicadores(G, ind, k, actual) {
+    if (!G.hayInd) return;
+    const hechas = G.previasV.concat(G.velas.slice(0, k));
+    const cierres = hechas.map(v => v[3]), hl = hechas.map(v => [v[1], v[2]]);
+    if (k < G.velas.length && actual) { cierres.push(actual.precio); hl.push([actual.hi, actual.lo]); }
+    const r = calcularIndicadores(G.cfg, cierres, hl), n = cierres.length - G.N0;
+    const trazar = (lineas, datos, yy) => lineas.forEach((l, j) => l.setAttribute("points", puntos(G, datos[j], yy, n)));
+    trazar(ind.medias, r.medias, G.y);
+    trazar(ind.bandas, r.bandas, G.y);
+    trazar(ind.canal, r.canal, G.y);
+    trazar(ind.panel, r.panel, G.yP);
+    pintarHist(G, ind.hist, r, n);
+  }
 
-    // nombres de las zonas, encima de las velas y con fondo para que siempre se lean
-    // (una zona sin nombre no lleva etiqueta; si el gráfico está oculto, el ancho se mide al mostrarlo)
-    const etiquetas = [];
-    zonas.filter(z => z.t).forEach(z => {
+  // nombres de las zonas, encima de las velas y con fondo para que siempre se lean
+  // (una zona sin nombre no lleva etiqueta; si el gráfico está oculto, el ancho se mide al mostrarlo)
+  function crearEtiquetas(G) {
+    const { svg, y } = G, etiquetas = [];
+    G.zonas.filter(z => z.t).forEach(z => {
       const g = el("g", { class: "zona__etiqueta" });
       const fondo = el("rect", { rx: 4, class: "zona__fondo" });
       const t = el("text", { x: 10, y: (y(z.a) + y(z.b)) / 2 + 3.5, class: "zona__texto zona__texto--" + z.k });
@@ -259,166 +310,168 @@
       fondo.setAttribute("height", 16);
       etiquetas.push({ z, t, fondo });
     });
-    function medir() {
-      etiquetas.forEach(({ z, t, fondo }) => {
-        const largo = (t.getComputedTextLength && t.getComputedTextLength()) || z.t.length * 6.2;
-        fondo.setAttribute("width", largo + 10);
-      });
-    }
-    medir();
-
-    // líneas de tendencia: pasan por dos puntos y se prolongan hasta el borde derecho
-    const cxDe = i => margen + i * paso + paso / 2;
-    const trazos = lineas.map(l => {
+    return () => etiquetas.forEach(({ z, t, fondo }) => {
+      const largo = (t.getComputedTextLength && t.getComputedTextLength()) || z.t.length * 6.2;
+      fondo.setAttribute("width", largo + 10);
+    });
+  }
+  // líneas de tendencia: pasan por dos puntos y se prolongan hasta el borde derecho
+  function crearTrazos(G) {
+    const { svg, y, cx } = G;
+    return G.lineas.map(l => {
       const pend = (l.p2 - l.p1) / (l.i2 - l.i1);
-      const iFin = velas.length - 0.5;
+      const iFin = G.velas.length - 0.5;
       const g = el("g", { class: "directriz directriz--" + l.k });
-      g.appendChild(el("line", { x1: cxDe(l.i1), y1: y(l.p1), x2: cxDe(iFin), y2: y(l.p1 + pend * (iFin - l.i1)) }));
+      g.appendChild(el("line", { x1: cx(l.i1), y1: y(l.p1), x2: cx(iFin), y2: y(l.p1 + pend * (iFin - l.i1)) }));
       if (l.t) {
         // el nombre va entre los dos puntos, del lado libre de la línea (debajo si sube, encima si baja)
         const iMed = (l.i1 + l.i2) / 2;
-        const t = el("text", { x: cxDe(iMed), y: y(l.p1 + pend * (iMed - l.i1)) + (pend >= 0 ? 15 : -8), "text-anchor": "middle", class: "directriz__texto" });
+        const t = el("text", { x: cx(iMed), y: y(l.p1 + pend * (iMed - l.i1)) + (pend >= 0 ? 15 : -8), "text-anchor": "middle", class: "directriz__texto" });
         t.textContent = l.t;
         g.appendChild(t);
       }
       svg.appendChild(g);
       return { g, desde: Math.max(l.i1, l.i2) };
     });
-
-    // marcas de estructura sobre los máximos o bajo los mínimos
-    const rotulos = marcas.map(m => {
-      const [, h, l] = velas[m.i];
-      const t = el("text", { x: cxDe(m.i), y: m.arriba ? y(h) - 6 : y(l) + 13, "text-anchor": "middle", class: "marca marca--" + m.k });
+  }
+  // marcas de estructura sobre los máximos o bajo los mínimos
+  function crearRotulos(G) {
+    return G.marcas.map(m => {
+      const [, h, l] = G.velas[m.i];
+      const t = el("text", { x: G.cx(m.i), y: m.arriba ? G.y(h) - 6 : G.y(l) + 13, "text-anchor": "middle", class: "marca marca--" + m.k });
       t.textContent = m.t;
-      svg.appendChild(t);
+      G.svg.appendChild(t);
       return { t, i: m.i };
     });
+  }
 
-    // precio, máximo y mínimo de una vela en el punto t (0 a 1) de su formación
-    function estado(v, t) {
-      let precio = v.o, hi = v.o, lo = v.o;
-      const tramos = 3, pos = Math.min(t, 1) * tramos;
-      for (let k = 0; k < tramos; k++) {
-        const a = v.ruta[k], b = v.ruta[k + 1];
-        const u = Math.max(0, Math.min(1, pos - k));
-        const s = u * u * (3 - 2 * u);
-        const p = a + (b - a) * s;
-        if (pos >= k) { hi = Math.max(hi, p); lo = Math.min(lo, p); precio = p; }
-      }
-      if (t >= 1) { precio = v.c; hi = v.h; lo = v.l; }
-      return { precio, hi, lo };
+  // --- formación de cada vela ---
+  // precio, máximo y mínimo de una vela en el punto t (0 a 1) de su formación
+  function estado(v, t) {
+    let precio = v.o, hi = v.o, lo = v.o;
+    const tramos = 3, pos = Math.min(t, 1) * tramos;
+    for (let k = 0; k < tramos; k++) {
+      const a = v.ruta[k], b = v.ruta[k + 1];
+      const u = Math.max(0, Math.min(1, pos - k));
+      const s = u * u * (3 - 2 * u);
+      const p = a + (b - a) * s;
+      if (pos >= k) { hi = Math.max(hi, p); lo = Math.min(lo, p); precio = p; }
     }
-    // dibuja una vela en el punto t de su formación
-    function pintar(v, t) {
-      const { precio, hi, lo } = estado(v, t);
-      const cls = precio >= v.o ? "up" : "down";
-      v.mecha.setAttribute("class", "mecha " + cls);
-      v.mecha.setAttribute("y1", y(hi)); v.mecha.setAttribute("y2", y(lo));
-      v.cuerpo.setAttribute("class", cls + (t < 1 ? " formando" : ""));
-      v.cuerpo.setAttribute("y", y(Math.max(v.o, precio)));
-      v.cuerpo.setAttribute("height", Math.max(Math.abs(y(v.o) - y(precio)), 1.6));
-      v.mecha.style.opacity = v.cuerpo.style.opacity = 1;
+    if (t >= 1) { precio = v.c; hi = v.h; lo = v.l; }
+    return { precio, hi, lo };
+  }
+  // dibuja una vela en el punto t de su formación
+  function pintarVela(v, t, y) {
+    const { precio, hi, lo } = estado(v, t);
+    const cls = precio >= v.o ? "up" : "down";
+    v.mecha.setAttribute("class", "mecha " + cls);
+    v.mecha.setAttribute("y1", y(hi)); v.mecha.setAttribute("y2", y(lo));
+    v.cuerpo.setAttribute("class", cls + (t < 1 ? " formando" : ""));
+    v.cuerpo.setAttribute("y", y(Math.max(v.o, precio)));
+    v.cuerpo.setAttribute("height", Math.max(Math.abs(y(v.o) - y(precio)), 1.6));
+    v.mecha.style.opacity = v.cuerpo.style.opacity = 1;
+  }
+  function ocultar(v) { v.mecha.style.opacity = v.cuerpo.style.opacity = 0; }
+  // pinta las velas en el instante ms; devuelve la vela en curso (k) y su estado
+  function avanzar(piezas, tiempos, ms, y) {
+    let acum = 0, k = 0, actual = null;
+    piezas.forEach((v, i) => {
+      const t = (ms - acum) / tiempos[i];
+      if (t <= 0) ocultar(v); else {
+        pintarVela(v, t, y);
+        if (t < 1) { k = i; actual = estado(v, t); } else { k = i + 1; actual = null; }
+      }
+      acum += tiempos[i];
+    });
+    return { k, actual };
+  }
+  const ver = (nodo, si) => { nodo.style.opacity = si ? 1 : 0; };
+
+  // --- la orden: entrada, stop loss (SL) y objetivo (TP); se calcula de antemano si toca uno u otro ---
+  const fmt = n => n.toFixed(1).replace(".", ",");
+  function precioEn(piezas, tiempos, T) {
+    let acc = 0;
+    for (let i = 0; i < piezas.length; i++) {
+      if (T < acc + tiempos[i] || i === piezas.length - 1)
+        return { i, p: estado(piezas[i], Math.max(0, (T - acc) / tiempos[i])).precio };
+      acc += tiempos[i];
     }
-    function ocultar(v) { v.mecha.style.opacity = v.cuerpo.style.opacity = 0; }
-
-    const ritmo = Number(svg.dataset.ritmo || T_CONTEXTO);   // ms por vela de contexto
-    const tiempos = piezas.map((v, i) => (v.patron || (orden && i >= orden.vela) ? T_PATRON : ritmo));
-    const total = tiempos.reduce((a, b) => a + b, 0);
-    const fin = [];   // momento en que termina cada vela
-    tiempos.reduce((a, t, i) => (fin[i] = a + t), 0);
-
-    // la orden: entrada, stop loss (SL) y objetivo (TP); se calcula de antemano si toca uno u otro
-    let ord = null;
-    if (orden) {
-      const fmt = n => n.toFixed(1).replace(".", ",");
-      const precioEn = T => {
-        let acc = 0;
-        for (let i = 0; i < piezas.length; i++) {
-          if (T < acc + tiempos[i] || i === piezas.length - 1)
-            return { i, p: estado(piezas[i], Math.max(0, (T - acc) / tiempos[i])).precio };
-          acc += tiempos[i];
-        }
-      };
-      const tE = tiempos.slice(0, orden.vela).reduce((a, b) => a + b, 0) + orden.momento * tiempos[orden.vela];
-      const entrada = precioEn(tE).p;
-      let golpe = null;
-      for (let T = tE + 4; T <= total && !golpe; T += 4) {
-        const { i, p } = precioEn(T);
-        if (orden.sl !== null && (orden.venta ? p >= orden.sl : p <= orden.sl)) golpe = { T, i, p: orden.sl, tipo: "sl" };
-        else if (orden.tp !== null && (orden.venta ? p <= orden.tp : p >= orden.tp)) golpe = { T, i, p: orden.tp, tipo: "tp" };
-      }
-      const xE = cxDe(orden.vela), xFin = ancho - extra + 4;
-      const g = el("g", { class: "orden" });
-      const linea = (p, tipo, texto) => {
-        g.appendChild(el("line", { x1: xE, x2: xFin, y1: y(p), y2: y(p), class: "orden__linea orden__linea--" + tipo }));
-        g.appendChild(el("rect", { x: xFin + 2, y: y(p) - 8, width: extra - 8, height: 16, rx: 4, class: "orden__fondo orden__fondo--" + tipo }));
-        const t = el("text", { x: xFin + 2 + (extra - 8) / 2, y: y(p) + 3.5, class: "orden__texto orden__texto--" + tipo, "text-anchor": "middle" });
-        t.textContent = texto;
-        g.appendChild(t);
-      };
-      if (orden.sl !== null) linea(orden.sl, "sl", "SL " + fmt(orden.sl));
-      if (orden.tp !== null) linea(orden.tp, "tp", "TP " + fmt(orden.tp));
-      linea(entrada, "entrada", (orden.venta ? "Venta " : "Compra ") + fmt(entrada));
-      g.appendChild(el("circle", { cx: xE, cy: y(entrada), r: 4.5, class: "orden__punto" }));
-      svg.appendChild(g);
-
-      // aviso del resultado: al tocar SL/TP, o al final si la orden no tocó nada y trae texto propio
-      let marca = null, aviso = null, tAviso = null;
-      if (golpe || orden.texto) {
-        let tipo = golpe ? golpe.tipo : "sl";
-        let texto = golpe ? (golpe.tipo === "tp" ? "✓ Objetivo alcanzado" : "✕ Stop loss tocado") : "";
-        if (orden.texto) {
-          const verde = orden.texto[0] === "+";
-          tipo = verde ? "tp" : "sl";
-          texto = (verde ? "✓ " : "✕ ") + orden.texto.replace(/^[+-]/, "");
-        }
-        if (golpe) {
-          marca = el("circle", { cx: cxDe(golpe.i), cy: y(golpe.p), r: 6, class: "orden__golpe orden__golpe--" + golpe.tipo });
-          svg.appendChild(marca);
-        }
-        aviso = el("g", { class: "orden__aviso" });
-        const w = texto.length * 6.6 + 18;
-        aviso.appendChild(el("rect", { x: margen, y: 3, width: w, height: 19, rx: 9.5, class: "orden__fondo orden__fondo--" + tipo }));
-        const t = el("text", { x: margen + w / 2, y: 16.5, "text-anchor": "middle", class: "orden__texto orden__texto--" + tipo });
-        t.textContent = texto;
-        aviso.appendChild(t);
-        svg.appendChild(aviso);
-        tAviso = golpe ? golpe.T : total;
-      }
-      ord = { g, tE, marca, aviso, tAviso };
+  }
+  function toca(orden, p) {
+    if (orden.sl !== null && (orden.venta ? p >= orden.sl : p <= orden.sl)) return "sl";
+    if (orden.tp !== null && (orden.venta ? p <= orden.tp : p >= orden.tp)) return "tp";
+    return null;
+  }
+  function buscarGolpe(orden, en, tE, total) {
+    for (let T = tE + 4; T <= total; T += 4) {
+      const { i, p } = en(T), tipo = toca(orden, p);
+      if (tipo) return { T, i, p: orden[tipo], tipo };
     }
-
-    function cuadro(ms) {
-      let acum = 0, k = 0, actual = null;
-      piezas.forEach((v, i) => {
-        const t = (ms - acum) / tiempos[i];
-        if (t <= 0) ocultar(v); else {
-          pintar(v, t);
-          if (t < 1) { k = i; actual = estado(v, t); } else { k = i + 1; actual = null; }
-        }
-        acum += tiempos[i];
-      });
-      indicadores(k, actual);
-      lineasPanel.forEach(r => { r.g.style.opacity = ms >= fin[r.desde] ? 1 : 0; });
-      if (marco) {
-        const inicio = total - tiempos.slice(desde).reduce((a, b) => a + b, 0);
-        marco.style.opacity = ms >= inicio ? 1 : 0;
-      }
-      // marcas y líneas aparecen cuando termina de formarse la vela que las define
-      rotulos.forEach(r => { r.t.style.opacity = ms >= fin[r.i] ? 1 : 0; });
-      trazos.forEach(r => { r.g.style.opacity = ms >= fin[r.desde] ? 1 : 0; });
-      if (ord) {
-        ord.g.style.opacity = ms >= ord.tE ? 1 : 0;
-        const listo = ord.aviso && ms >= ord.tAviso;
-        if (ord.aviso) ord.aviso.style.opacity = listo ? 1 : 0;
-        if (ord.marca) ord.marca.style.opacity = listo ? 1 : 0;
-      }
+    return null;
+  }
+  function dibujarOrden(G, entrada) {
+    const { orden, extra, y } = G, xE = G.cx(orden.vela), xFin = G.ancho - extra + 4;
+    const g = el("g", { class: "orden" });
+    const linea = (p, tipo, texto) => {
+      g.appendChild(el("line", { x1: xE, x2: xFin, y1: y(p), y2: y(p), class: "orden__linea orden__linea--" + tipo }));
+      g.appendChild(el("rect", { x: xFin + 2, y: y(p) - 8, width: extra - 8, height: 16, rx: 4, class: "orden__fondo orden__fondo--" + tipo }));
+      const t = el("text", { x: xFin + 2 + (extra - 8) / 2, y: y(p) + 3.5, class: "orden__texto orden__texto--" + tipo, "text-anchor": "middle" });
+      t.textContent = texto;
+      g.appendChild(t);
+    };
+    if (orden.sl !== null) linea(orden.sl, "sl", "SL " + fmt(orden.sl));
+    if (orden.tp !== null) linea(orden.tp, "tp", "TP " + fmt(orden.tp));
+    linea(entrada, "entrada", (orden.venta ? "Venta " : "Compra ") + fmt(entrada));
+    g.appendChild(el("circle", { cx: xE, cy: y(entrada), r: 4.5, class: "orden__punto" }));
+    G.svg.appendChild(g);
+    return g;
+  }
+  // texto del aviso: el propio de la orden («+…» en verde, «-…» en rojo) o el del SL/TP tocado
+  function textoAviso(orden, golpe) {
+    if (orden.texto) {
+      const verde = orden.texto[0] === "+";
+      return { tipo: verde ? "tp" : "sl", texto: (verde ? "✓ " : "✕ ") + orden.texto.replace(/^[+-]/, "") };
     }
+    return { tipo: golpe.tipo, texto: golpe.tipo === "tp" ? "✓ Objetivo alcanzado" : "✕ Stop loss tocado" };
+  }
+  // aviso del resultado: al tocar SL/TP, o al final si la orden no tocó nada y trae texto propio
+  function crearAviso(G, golpe, total) {
+    const { svg, margen, y } = G;
+    if (!golpe && !G.orden.texto) return { marca: null, aviso: null, tAviso: null };
+    const { tipo, texto } = textoAviso(G.orden, golpe);
+    let marca = null;
+    if (golpe) {
+      marca = el("circle", { cx: G.cx(golpe.i), cy: y(golpe.p), r: 6, class: "orden__golpe orden__golpe--" + golpe.tipo });
+      svg.appendChild(marca);
+    }
+    const aviso = el("g", { class: "orden__aviso" });
+    const w = texto.length * 6.6 + 18;
+    aviso.appendChild(el("rect", { x: margen, y: 3, width: w, height: 19, rx: 9.5, class: "orden__fondo orden__fondo--" + tipo }));
+    const t = el("text", { x: margen + w / 2, y: 16.5, "text-anchor": "middle", class: "orden__texto orden__texto--" + tipo });
+    t.textContent = texto;
+    aviso.appendChild(t);
+    svg.appendChild(aviso);
+    return { marca, aviso, tAviso: golpe ? golpe.T : total };
+  }
+  function crearOrden(G, piezas, tiempos, total) {
+    const { orden } = G, en = T => precioEn(piezas, tiempos, T);
+    const tE = tiempos.slice(0, orden.vela).reduce((a, b) => a + b, 0) + orden.momento * tiempos[orden.vela];
+    const entrada = en(tE).p;
+    const golpe = buscarGolpe(orden, en, tE, total);
+    const g = dibujarOrden(G, entrada);
+    return { g, tE, ...crearAviso(G, golpe, total) };
+  }
+  function verOrden(ord, ms) {
+    ver(ord.g, ms >= ord.tE);
+    const listo = !!ord.aviso && ms >= ord.tAviso;
+    if (ord.aviso) ver(ord.aviso, listo);
+    if (ord.marca) ver(ord.marca, listo);
+  }
 
+  // anima solo mientras el gráfico está a la vista, y repite tras una pausa
+  function animar(svg, cuadro, total, medir) {
     if (quieto) { cuadro(total); svg.addEventListener("repetir", medir); return; }
     cuadro(0);
-
-    // anima solo mientras el gráfico está a la vista, y repite tras una pausa
     let visible = false, inicio = null, rafId = null;
     function bucle(ahora) {
       if (inicio === null) inicio = ahora;
@@ -433,6 +486,42 @@
     }, { threshold: 0.4 }).observe(svg);
     // «repetir»: vuelve a formar el gráfico desde la primera vela
     svg.addEventListener("repetir", () => { medir(); inicio = null; cuadro(0); });
+  }
+
+  function preparar(svg) {
+    const G = leerDatos(svg);
+    G.N0 = G.previasV.length;
+    escalar(G);
+    rotular(G);
+    dibujarFondo(G);
+    const marco = crearMarco(G);
+    const piezas = crearPiezas(G);
+    const ind = crearIndicadores(G);
+    const lineasPanel = crearLineasPanel(G);
+    const medir = crearEtiquetas(G);
+    medir();
+    const trazos = crearTrazos(G);
+    const rotulos = crearRotulos(G);
+
+    const ritmo = Number(svg.dataset.ritmo || T_CONTEXTO);   // ms por vela de contexto
+    const tiempos = piezas.map((v, i) => (v.patron || (G.orden && i >= G.orden.vela) ? T_PATRON : ritmo));
+    const total = tiempos.reduce((a, b) => a + b, 0);
+    const fin = [];   // momento en que termina cada vela
+    tiempos.reduce((a, t, i) => (fin[i] = a + t), 0);
+    const inicioMarco = total - tiempos.slice(G.desde).reduce((a, b) => a + b, 0);
+    const ord = G.orden ? crearOrden(G, piezas, tiempos, total) : null;
+
+    // marcas y líneas aparecen cuando termina de formarse la vela que las define
+    const cuadro = ms => {
+      const { k, actual } = avanzar(piezas, tiempos, ms, G.y);
+      actualizarIndicadores(G, ind, k, actual);
+      lineasPanel.forEach(r => ver(r.g, ms >= fin[r.desde]));
+      if (marco) ver(marco, ms >= inicioMarco);
+      rotulos.forEach(r => ver(r.t, ms >= fin[r.i]));
+      trazos.forEach(r => ver(r.g, ms >= fin[r.desde]));
+      if (ord) verOrden(ord, ms);
+    };
+    animar(svg, cuadro, total, medir);
   }
 
   document.querySelectorAll("svg[data-velas]").forEach(preparar);

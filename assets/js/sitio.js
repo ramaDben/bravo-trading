@@ -48,7 +48,8 @@
       lienzo.width = r.width * dpr; lienzo.height = r.height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    function dibujarVela(v, x, ancho, y, alfa) {
+    // dibuja una vela en x con su ancho, la escala de precios y una opacidad
+    function dibujarVela(v, { x, ancho, y, alfa }) {
       const color = v.c >= v.o ? "34,197,94" : "244,63,94";
       ctx.strokeStyle = "rgba(" + color + "," + alfa + ")";
       ctx.fillStyle = "rgba(" + color + "," + alfa + ")";
@@ -57,33 +58,15 @@
       const top = y(Math.max(v.o, v.c)), alto = Math.max(Math.abs(y(v.o) - y(v.c)), 2);
       ctx.fillRect(x - ancho / 2, top, ancho, alto);
     }
-    function dibujar() {
-      const w = lienzo.clientWidth, h = lienzo.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-      const todos = historia.concat([{ h: plan.h, l: plan.l }]);
-      const max = Math.max(...todos.map(v => v.h)), min = Math.min(...todos.map(v => v.l));
-      const pad = 18, rango = (max - min) || 1;
-      const y = q => pad + (max - q) / rango * (h - pad * 2);
-
-      // rejilla
+    function dibujarRejilla(w, h, pad) {
       ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
       for (let i = 1; i < 4; i++) {
         const yy = pad + i * (h - pad * 2) / 4;
         ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke();
       }
-
-      // contexto
-      const cx = Math.round(w * 0.56), slot = Math.min(40, (cx - 40) / HIST);
-      historia.forEach((v, i) => dibujarVela(v, cx - 34 - (HIST - i) * slot + slot / 2, slot * 0.55, y, 0.3));
-
-      // vela protagonista con brillo
-      ctx.save();
-      ctx.shadowColor = vela.c >= vela.o ? "rgba(34,197,94,.55)" : "rgba(244,63,94,.55)";
-      ctx.shadowBlur = 18;
-      dibujarVela(vela, cx, 34, y, 1);
-      ctx.restore();
-
-      // etiquetas de sus partes
+    }
+    // etiquetas de las partes de la vela, separadas para que no se pisen y dentro del lienzo
+    function colocarEtiquetas(y, h) {
       const etiquetas = [{ v: vela.o, t: "Apertura", c: "rgba(255,255,255,.85)" }];
       if (marcas.max) etiquetas.push({ v: vela.h, t: "Máximo", c: "#ffb36b" });
       if (marcas.min) etiquetas.push({ v: vela.l, t: "Mínimo", c: "#ffb36b" });
@@ -93,7 +76,9 @@
       for (let i = 1; i < etiquetas.length; i++) etiquetas[i].ly = Math.max(etiquetas[i].ly, etiquetas[i - 1].ly + 20);
       const desborde = etiquetas[etiquetas.length - 1].ly - (h - 8);
       if (desborde > 0) etiquetas.forEach(e => { e.ly -= desborde; });
-
+      return etiquetas;
+    }
+    function pintarEtiquetas(etiquetas, cx) {
       const lx = cx + 64;
       ctx.font = "600 12px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
       etiquetas.forEach(e => {
@@ -104,6 +89,47 @@
         ctx.fillStyle = e.c; ctx.fillText(e.t, lx, e.ly);
       });
     }
+    function dibujar() {
+      const w = lienzo.clientWidth, h = lienzo.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      const todos = historia.concat([{ h: plan.h, l: plan.l }]);
+      const max = Math.max(...todos.map(v => v.h)), min = Math.min(...todos.map(v => v.l));
+      const pad = 18, rango = (max - min) || 1;
+      const y = q => pad + (max - q) / rango * (h - pad * 2);
+      dibujarRejilla(w, h, pad);
+
+      // contexto
+      const cx = Math.round(w * 0.56), slot = Math.min(40, (cx - 40) / HIST);
+      historia.forEach((v, i) => dibujarVela(v, { x: cx - 34 - (HIST - i) * slot + slot / 2, ancho: slot * 0.55, y, alfa: 0.3 }));
+
+      // vela protagonista con brillo
+      ctx.save();
+      ctx.shadowColor = vela.c >= vela.o ? "rgba(34,197,94,.55)" : "rgba(244,63,94,.55)";
+      ctx.shadowBlur = 18;
+      dibujarVela(vela, { x: cx, ancho: 34, y, alfa: 1 });
+      ctx.restore();
+
+      pintarEtiquetas(colocarEtiquetas(y, h), cx);
+    }
+    // fin de un tramo de la ruta: la vela llega a un extremo o cierra
+    function cerrarTramo(hasta) {
+      vela.c = hasta; vela.h = Math.max(vela.h, hasta); vela.l = Math.min(vela.l, hasta);
+      tick = 0; tramo++;
+      if (tramo === 1 || tramo === 2) {
+        const esMax = (tramo === 1) === plan.primeroMax;
+        if (esMax) { marcas.max = true; decir("Marca su máximo: lo más alto que llegó", ""); }
+        else { marcas.min = true; decir("Marca su mínimo: lo más bajo que llegó", ""); }
+      }
+      if (tramo === 3) {
+        cerrada = true;
+        decir(plan.sube ? "Cierra sobre la apertura: vela alcista" : "Cierra bajo la apertura: vela bajista", plan.sube ? "alza" : "baja");
+        setTimeout(() => {
+          historia.push({ o: vela.o, h: vela.h, l: vela.l, c: vela.c });
+          historia.shift();
+          empezar(); dibujar();
+        }, PAUSA);
+      }
+    }
     function latir() {
       if (cerrada) return;
       const desde = plan.ruta[tramo], hasta = plan.ruta[tramo + 1];
@@ -113,24 +139,7 @@
       const ruido = Math.sin(Math.PI * t) * azar(-0.35, 0.35);
       vela.c = Math.min(plan.h, Math.max(plan.l, desde + (hasta - desde) * suave + ruido));
       vela.h = Math.max(vela.h, vela.c); vela.l = Math.min(vela.l, vela.c);
-      if (tick >= TICKS) {
-        vela.c = hasta; vela.h = Math.max(vela.h, hasta); vela.l = Math.min(vela.l, hasta);
-        tick = 0; tramo++;
-        if (tramo === 1 || tramo === 2) {
-          const esMax = (tramo === 1) === plan.primeroMax;
-          if (esMax) { marcas.max = true; decir("Marca su máximo: lo más alto que llegó", ""); }
-          else { marcas.min = true; decir("Marca su mínimo: lo más bajo que llegó", ""); }
-        }
-        if (tramo === 3) {
-          cerrada = true;
-          decir(plan.sube ? "Cierra sobre la apertura: vela alcista" : "Cierra bajo la apertura: vela bajista", plan.sube ? "alza" : "baja");
-          setTimeout(() => {
-            historia.push({ o: vela.o, h: vela.h, l: vela.l, c: vela.c });
-            historia.shift();
-            empezar(); dibujar();
-          }, PAUSA);
-        }
-      }
+      if (tick >= TICKS) cerrarTramo(hasta);
       dibujar();
     }
 
@@ -261,17 +270,25 @@
   const tarjetas = document.querySelectorAll("a.nivel[data-nivel]");
   const ruta = document.querySelector("[data-ruta-progreso]");
   if (tarjetas.length && ruta) {
+    // texto del enlace de cada tarjeta: repasar lo hecho, seguir por el primer nivel pendiente
+    const textoFila = (hecho, esSiguiente, hayAvance) => {
+      if (hecho) return "Repasar →";
+      if (!esSiguiente) return "Leer guía →";
+      return hayAvance ? "Sigue aquí →" : "Empieza aquí →";
+    };
+    const pintarTarjeta = (a, hecho, fila) => {
+      const num = a.querySelector(".nivel__num"), span = a.querySelector(".progreso__fila span"), barra = a.querySelector(".progreso__barra i");
+      a.classList.toggle("nivel--hecho", hecho);
+      if (num) num.textContent = `NIVEL ${a.dataset.nivel} · ${hecho ? "✓ COMPLETADO" : "DISPONIBLE"}`;
+      if (span) span.textContent = fila;
+      if (barra) barra.style.setProperty("--p", hecho ? "100%" : "0%");
+    };
     const pintarRuta = () => {
       const hechos = leer().filter(n => document.querySelector(`a.nivel[data-nivel="${n}"]`));
-      let siguiente = null;
+      const siguiente = [...tarjetas].find(a => !hechos.includes(a.dataset.nivel));
       tarjetas.forEach(a => {
-        const n = a.dataset.nivel, hecho = hechos.includes(n);
-        const num = a.querySelector(".nivel__num"), fila = a.querySelector(".progreso__fila span"), barra = a.querySelector(".progreso__barra i");
-        a.classList.toggle("nivel--hecho", hecho);
-        if (num) num.textContent = `NIVEL ${n} · ${hecho ? "✓ COMPLETADO" : "DISPONIBLE"}`;
-        if (!hecho && !siguiente) siguiente = a;
-        if (fila) fila.textContent = hecho ? "Repasar →" : a === siguiente ? (hechos.length ? "Sigue aquí →" : "Empieza aquí →") : "Leer guía →";
-        if (barra) barra.style.setProperty("--p", hecho ? "100%" : "0%");
+        const hecho = hechos.includes(a.dataset.nivel);
+        pintarTarjeta(a, hecho, textoFila(hecho, a === siguiente, hechos.length > 0));
       });
       ruta.hidden = false;
       ruta.querySelector("[data-ruta-texto]").textContent = hechos.length >= TOTAL
