@@ -145,6 +145,16 @@ h3 { font-size: 1.2rem; font-weight: 700; }
 .mapa__lado { display: flex; flex-direction: column; gap: 16px; }
 .lectura { padding: 22px; }
 .lectura p { color: var(--suave); font-size: .95rem; margin: 6px 0 0; }
+.lectura h3 { font-size: 1.08rem; }
+.lectura .cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin: 12px 0 10px; }
+.cadena__grupo { display: inline-flex; align-items: center; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--vidrio-borde); color: var(--texto); font: 600 .8rem var(--mono); }
+.chip--sube::after, .chip--baja::after { content: ""; width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; }
+.chip--sube::after { border-bottom: 7px solid var(--alza); }
+.chip--baja::after { border-top: 7px solid var(--baja); }
+.cadena__paso { width: 18px; height: 1px; margin: 0 4px; background: var(--tenue); position: relative; }
+.cadena__paso::after { content: ""; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid var(--tenue); border-right: 1px solid var(--tenue); transform: rotate(45deg); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .leyenda { display: flex; gap: 18px; font: 500 .78rem var(--mono); color: var(--suave); padding: 0 6px; flex-wrap: wrap; }
 .leyenda i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed; vertical-align: middle; margin-right: 6px; }
 
