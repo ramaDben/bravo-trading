@@ -211,6 +211,63 @@
     alMover();
   }
 
+  /* ---------- Progreso de la ruta (se guarda solo en este navegador) ---------- */
+  const CLAVE = "bt-progreso", TOTAL = 6;
+  const leer = () => {
+    try { const v = JSON.parse(localStorage.getItem(CLAVE) || "[]"); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  };
+  const guardar = v => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+  // En la guía: el bloque de cierre se marca a mano
+  document.querySelectorAll(".completado[data-nivel]").forEach(bloque => {
+    const nivel = bloque.dataset.nivel, etiqueta = bloque.querySelector("small"), boton = bloque.querySelector("[data-marcar]");
+    if (!boton) return;
+    const pintar = () => {
+      const hechos = leer(), hecho = hechos.includes(nivel);
+      bloque.classList.toggle("completado--hecho", hecho);
+      boton.textContent = hecho ? "✓ Completado · desmarcar" : "Marcar como completado";
+      boton.setAttribute("aria-pressed", hecho ? "true" : "false");
+      if (etiqueta) etiqueta.textContent = !hecho ? `NIVEL ${nivel} · AL TERMINAR, MÁRCALO`
+        : hechos.length >= TOTAL ? `RUTA COMPLETA · ${TOTAL} DE ${TOTAL}`
+        : `NIVEL ${nivel} COMPLETADO · ${hechos.length} DE ${TOTAL}`;
+    };
+    boton.addEventListener("click", () => {
+      const hechos = leer(), i = hechos.indexOf(nivel);
+      if (i >= 0) hechos.splice(i, 1); else hechos.push(nivel);
+      if (!guardar(hechos.sort())) boton.textContent = "Tu navegador no deja guardar el progreso";
+      else pintar();
+    });
+    pintar();
+  });
+
+  // En la portada: estado de cada nivel y barra general
+  const tarjetas = document.querySelectorAll("a.nivel[data-nivel]");
+  const ruta = document.querySelector("[data-ruta-progreso]");
+  if (tarjetas.length && ruta) {
+    const pintarRuta = () => {
+      const hechos = leer().filter(n => document.querySelector(`a.nivel[data-nivel="${n}"]`));
+      let siguiente = null;
+      tarjetas.forEach(a => {
+        const n = a.dataset.nivel, hecho = hechos.includes(n);
+        const num = a.querySelector(".nivel__num"), fila = a.querySelector(".progreso__fila span"), barra = a.querySelector(".progreso__barra i");
+        a.classList.toggle("nivel--hecho", hecho);
+        if (num) num.textContent = `NIVEL ${n} · ${hecho ? "✓ COMPLETADO" : "DISPONIBLE"}`;
+        if (!hecho && !siguiente) siguiente = a;
+        if (fila) fila.textContent = hecho ? "Repasar →" : a === siguiente ? (hechos.length ? "Sigue aquí →" : "Empieza aquí →") : "Leer guía →";
+        if (barra) barra.style.setProperty("--p", hecho ? "100%" : "0%");
+      });
+      ruta.hidden = false;
+      ruta.querySelector("[data-ruta-texto]").textContent = hechos.length >= TOTAL
+        ? `¡Ruta completa! ${TOTAL} de ${TOTAL} niveles` : `${hechos.length} de ${TOTAL} niveles completados`;
+      ruta.querySelector(".progreso__barra i").style.setProperty("--p", `${Math.round(hechos.length / TOTAL * 100)}%`);
+      ruta.querySelector("[data-borrar-progreso]").hidden = hechos.length === 0;
+    };
+    ruta.querySelector("[data-borrar-progreso]").addEventListener("click", () => { guardar([]); pintarRuta(); });
+    addEventListener("pageshow", pintarRuta);  // al volver con «atrás» desde una guía
+    pintarRuta();
+  }
+
   /* ---------- Formularios de la maqueta ---------- */
   document.querySelectorAll("form[data-maqueta]").forEach(f => {
     const campo = f.querySelector('input[type="email"]');
