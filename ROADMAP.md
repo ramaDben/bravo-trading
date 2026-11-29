@@ -24,7 +24,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] GitHub Pages
 - [ ] Formulario de correo real (Formspree o Google Forms)
 - [x] Validar el correo del formulario: hoy acepta `algo@algo` sin dominio; exigir un dominio válido con punto y extensión (aviso de Kenno, 2026-11-28) — hecho en la rama `validar-correo` (2026-11-29); falta repetir la validación en el servicio real cuando se conecte
-- [ ] Dominio `bravotrading.me` (GitHub Student Pack): falta configurar el DNS donde está registrado
+- [ ] Dominio `bravotrading.me` (GitHub Student Pack): registrado en Namecheap el 2026-11-29 (cuenta `bravotradingme`) con el DNS de GitHub Pages; falta que el registro lo publique, conectar Pages y activar HTTPS (rama `dominio-propio`)
 - [ ] Correo `contacto@bravotrading.me`: el enlace «Contacto» del pie ya apunta ahí (2026-11-29); al activar el dominio, crear el reenvío gratis de Namecheap hacia el correo de Bravo y probar que llegue. Hasta entonces el enlace rebota
 - [x] Ordenar `assets/js/velas.js` y `assets/js/sitio.js` según CodeScene (rama `ordenar-js`, 2026-11-29): funciones partidas sin cambiar lo que se ve; verificado con huellas del DOM y del lienzo cuadro a cuadro en las 7 páginas
 - [x] SEO: sitemap, robots.txt, URL canónica, vista previa al compartir (Open Graph) y datos estructurados — rama `seo` (2026-11-29); Lighthouse SEO 100
