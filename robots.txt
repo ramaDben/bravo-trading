@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /bravo-trading/herramientas/
+
+Sitemap: https://ramadben.github.io/bravo-trading/sitemap.xml

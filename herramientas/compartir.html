@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Plantilla de las imágenes de vista previa (1200×630). Se abre con
+     compartir.html?n=03&t=Velas%20japonesas&s=... y se captura a 1200×630.
+     Ver herramientas/README.md. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,800;1,800&family=Inter:wght@500;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #06070b; }
+  .tarjeta { position: relative; width: 1200px; height: 630px; box-sizing: border-box; padding: 70px 80px; color: #eef1f6; font-family: Inter, sans-serif; overflow: hidden; }
+  .luz { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .luz--1 { width: 620px; height: 620px; background: #6d28d9; left: -220px; top: -260px; }
+  .luz--2 { width: 560px; height: 560px; background: #ff7a1a; right: -200px; bottom: -280px; opacity: .45; }
+  .luz--3 { width: 380px; height: 380px; background: #0d9488; right: 260px; top: -240px; opacity: .3; }
+  .marca { position: relative; display: flex; align-items: center; gap: 16px; font: 800 30px Archivo, sans-serif; }
+  .marca svg { width: 56px; height: 56px; }
+  .marca i { color: #ff7a1a; font-style: italic; }
+  .nivel { position: relative; margin-top: 76px; font: 600 24px "JetBrains Mono", monospace; letter-spacing: .14em; color: #ffb36b; }
+  h1 { position: relative; margin: 18px 0 0; font: italic 800 84px/1.02 Archivo, sans-serif; letter-spacing: -.02em; max-width: 1000px; }
+  p { position: relative; margin: 24px 0 0; font-size: 30px; line-height: 1.35; color: #9aa3b2; max-width: 960px; }
+  .pie { position: absolute; left: 80px; right: 80px; bottom: 56px; display: flex; justify-content: space-between; font: 600 22px "JetBrains Mono", monospace; color: #6b7383; letter-spacing: .06em; }
+  .pie b { color: #22c55e; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="tarjeta">
+  <span class="luz luz--1"></span><span class="luz luz--2"></span><span class="luz luz--3"></span>
+  <div class="marca">
+    <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#18212c"/><line x1="9" y1="9" x2="9" y2="25" stroke="#f2b437" stroke-width="1.6"/><rect x="6.5" y="14" width="5" height="8" rx="1" fill="#f2b437"/><line x1="16" y1="6" x2="16" y2="22" stroke="#f2b437" stroke-width="1.6"/><rect x="13.5" y="9" width="5" height="9" rx="1" fill="#f2b437"/><line x1="23" y1="4" x2="23" y2="17" stroke="#1fbf75" stroke-width="1.6"/><rect x="20.5" y="6" width="5" height="8" rx="1" fill="#1fbf75"/></svg>
+    <span>Bravo <i>Trading</i></span>
+  </div>
+  <div class="nivel" id="nivel"></div>
+  <h1 id="titulo"></h1>
+  <p id="sub"></p>
+  <div class="pie"><span>por Benjamín Bravo</span><span><b>●</b> 6 guías gratis · sin cuenta</span></div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const n = q.get("n");
+  document.getElementById("nivel").textContent = n ? `NIVEL ${n} · GUÍA GRATUITA` : "RUTA DE 6 NIVELES · GRATIS";
+  document.getElementById("titulo").textContent = q.get("t") || "Lleva tu trading al siguiente nivel";
+  document.getElementById("sub").textContent = q.get("s") || "";
+</script>
+</body>
+</html>
