@@ -164,6 +164,22 @@
       t.style.fill = p.juntos ? "#2dd4bf" : "#ff9a4d";
       grupo.append(r, t);
     });
+    // En celular se recortan los márgenes del mapa y las letras crecen: el fondo de cada
+    // etiqueta se ajusta al texto.
+    const mapa = document.getElementById("mapa"), movil = matchMedia("(max-width: 640px)");
+    const ajustar = () => {
+      mapa.setAttribute("viewBox", movil.matches ? "62 16 476 400" : "0 0 600 420");
+      grupo.querySelectorAll("text").forEach(t => {
+        const b = t.getBBox(), r = t.previousElementSibling;
+        if (!b.width) return;
+        r.setAttribute("x", b.x - 9); r.setAttribute("y", b.y - 4);
+        r.setAttribute("width", b.width + 18); r.setAttribute("height", b.height + 8);
+        r.setAttribute("rx", (b.height + 8) / 2);
+      });
+    };
+    ajustar();
+    if (document.fonts) document.fonts.ready.then(ajustar);
+    movil.addEventListener("change", ajustar);
   }
 
   /* ---------- Calculadora de lote (guía 06) ---------- */

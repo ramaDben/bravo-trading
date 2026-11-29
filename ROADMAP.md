@@ -27,6 +27,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [ ] Dominio `bravotrading.me` (GitHub Student Pack): falta configurar el DNS donde está registrado
 - [x] SEO: sitemap, robots.txt, URL canónica, vista previa al compartir (Open Graph) y datos estructurados — rama `seo` (2026-11-29); Lighthouse SEO 100
 - [ ] Google Search Console: Bravo entra con su cuenta de Google y verifica el sitio; conviene hacerlo con el dominio ya listo (`herramientas/seo.py --base`)
+- [ ] Etiquetas de los gráficos de velas en celular: el texto dentro del SVG (precios de orden, «Stop loss tocado», Máx/Mín) se escala con el gráfico y en pantallas de ~390 px queda en 5-6 px; agrandarlo en `velas.js` según el ancho real
 - [ ] Contraste de textos chicos sobre los brillos de fondo (Lighthouse accesibilidad 92-96): miga, «Trading» del logo, etiquetas naranjas; decidir con Bravo porque toca el diseño
 
 ## Orden del proyecto
