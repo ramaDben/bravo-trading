@@ -13,9 +13,84 @@
     return n;
   }
 
+  // --- indicadores: se calculan sobre los cierres ---
+  function ema(xs, n) {
+    const k = 2 / (n + 1), r = [];
+    xs.forEach((x, i) => r.push(i ? x * k + r[i - 1] * (1 - k) : x));
+    return r;
+  }
+  function sma(xs, n) {
+    return xs.map((_, i) => i < n - 1 ? null : xs.slice(i - n + 1, i + 1).reduce((a, b) => a + b, 0) / n);
+  }
+  function desv(xs, n) {
+    return xs.map((_, i) => {
+      if (i < n - 1) return null;
+      const v = xs.slice(i - n + 1, i + 1), m = v.reduce((a, b) => a + b, 0) / n;
+      return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / n);
+    });
+  }
+  function rsi(xs, n) {   // RSI de Wilder
+    const r = xs.map(() => null);
+    if (xs.length <= n) return r;
+    let g = 0, p = 0;
+    for (let i = 1; i <= n; i++) { const d = xs[i] - xs[i - 1]; if (d > 0) g += d; else p -= d; }
+    g /= n; p /= n;
+    r[n] = p === 0 ? 100 : 100 - 100 / (1 + g / p);
+    for (let i = n + 1; i < xs.length; i++) {
+      const d = xs[i] - xs[i - 1];
+      g = (g * (n - 1) + Math.max(d, 0)) / n; p = (p * (n - 1) + Math.max(-d, 0)) / n;
+      r[i] = p === 0 ? 100 : 100 - 100 / (1 + g / p);
+    }
+    return r;
+  }
+
+  function atrF(hl, cs, n) {   // ATR de Wilder; hl = [[máx, mín], ...]
+    const r = cs.map(() => null);
+    const tr = hl.map(([h, l], i) => i ? Math.max(h - l, Math.abs(h - cs[i - 1]), Math.abs(l - cs[i - 1])) : h - l);
+    if (tr.length < n) return r;
+    let a = tr.slice(0, n).reduce((x, y) => x + y, 0) / n;
+    r[n - 1] = a;
+    for (let i = n; i < tr.length; i++) { a = (a * (n - 1) + tr[i]) / n; r[i] = a; }
+    return r;
+  }
+
   function preparar(svg) {
     const velas = svg.dataset.velas.split(";").map(s => s.trim()).filter(Boolean)
       .map(s => s.split(",").map(Number));
+    // data-calentar="N": las N primeras velas solo sirven para calcular los indicadores (no se dibujan)
+    const previasV = velas.splice(0, Number(svg.dataset.calentar || 0));
+    const previas = previasV.map(v => v[3]);
+    const N0 = previas.length;
+    // medias: data-medias="ema:20; ema:50"; bandas de Bollinger: data-bandas="20:2"
+    // panel inferior: data-panel="rsi:14" o "macd:12:26:9" (alto con data-panel-alto)
+    const medias = (svg.dataset.medias || "").split(";").map(s => s.trim()).filter(Boolean)
+      .map((s, k) => { const [tipo, n, c] = s.split(":"); return { tipo, n: +n, c: c || k + 1 }; });   // tercer campo opcional: color 1-3
+    const bandas = svg.dataset.bandas ? svg.dataset.bandas.split(":").map(Number) : null;
+    const panel = svg.dataset.panel ? (() => { const [tipo, ...p] = svg.dataset.panel.split(":"); return { tipo, p: p.map(Number) }; })() : null;
+    const altoPanel = panel ? Number(svg.dataset.panelAlto || 100) : 0;
+    // canal ATR: data-canal="ema:atr:veces"
+    const canal = svg.dataset.canal ? svg.dataset.canal.split(":").map(Number) : null;
+    const hayInd = !!(medias.length || bandas || panel || canal);
+    function calcular(cierres, hl) {
+      const r = { medias: medias.map(m => (m.tipo === "sma" ? sma : ema)(cierres, m.n)) };
+      if (bandas) {
+        const [n, d] = bandas, mid = sma(cierres, n), sd = desv(cierres, n);
+        r.bandas = [mid.map((m, i) => m === null ? null : m + d * sd[i]), mid, mid.map((m, i) => m === null ? null : m - d * sd[i])];
+      }
+      if (canal) {
+        const [ne, na, k] = canal, e = ema(cierres, ne), a = atrF(hl, cierres, na);
+        r.canal = [e.map((x, i) => a[i] === null ? null : x + k * a[i]), e.map((x, i) => a[i] === null ? null : x - k * a[i])];
+      }
+      if (panel && panel.tipo === "rsi") r.panel = [rsi(cierres, panel.p[0] || 14)];
+      if (panel && panel.tipo === "macd") {
+        const [a = 12, b = 26, c = 9] = panel.p, ea = ema(cierres, a), eb = ema(cierres, b);
+        const m = ea.map((x, i) => x - eb[i]), s = ema(m, c);
+        r.panel = [m, s, m.map((x, i) => x - s[i])];
+      }
+      return r;
+    }
+    const final = hayInd ? calcular(previas.concat(velas.map(v => v[3])), previasV.concat(velas).map(v => [v[1], v[2]])) : null;
+    const visibles = a => a.slice(N0).filter(x => x !== null);
     const resalte = Number(svg.dataset.resalte || 0);
     const alto = Number(svg.dataset.alto || 170);
     const paso = Number(svg.dataset.paso || 34);
@@ -46,12 +121,13 @@
       .map(s => { const [a, b, t, k] = s.split(":"); return { a: +a, b: +b, t, k: k || "sop" }; });
 
     const niveles = orden ? [orden.sl, orden.tp].filter(n => n !== null) : [];
-    const max = Math.max(...velas.map(v => v[1]), ...zonas.map(z => z.b + 1), ...niveles.map(n => n + 0.5));
-    const min = Math.min(...velas.map(v => v[2]), ...zonas.map(z => z.a - 1), ...niveles.map(n => n - 0.5));
+    const lineasInd = final ? [...final.medias, ...(final.bandas || []), ...(final.canal || [])].flatMap(visibles) : [];
+    const max = Math.max(...velas.map(v => v[1]), ...zonas.map(z => z.b + 1), ...niveles.map(n => n + 0.5), ...lineasInd);
+    const min = Math.min(...velas.map(v => v[2]), ...zonas.map(z => z.a - 1), ...niveles.map(n => n - 0.5), ...lineasInd);
     const rango = (max - min) || 1;
     const y = p => margen + sup + (max - p) / rango * (alto - margen * 2 - sup - inf);
 
-    svg.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
+    svg.setAttribute("viewBox", `0 0 ${ancho} ${alto + altoPanel}`);
     svg.setAttribute("role", "img");
 
     if (svg.dataset.rejilla !== "no") {
@@ -89,6 +165,77 @@
       const ruta = primero === 1 ? [o, h, l, c] : primero === 0 ? [o, l, h, c] : c >= o ? [o, l, h, c] : [o, h, l, c];
       return { o, h, l, c, mecha, cuerpo, ruta, patron: i >= desde && resalte > 0 };
     });
+
+    // indicadores: medias y bandas sobre el precio; RSI o MACD en el panel inferior
+    const cxI = i => margen + i * paso + paso / 2;
+    const ind = { medias: [], bandas: [], canal: [], panel: [], hist: [] };
+    let yP = null;
+    if (hayInd) {
+      if (bandas) ind.bandas = [0, 1, 2].map(k => { const l = el("polyline", { class: "ind ind-banda" + (k === 1 ? " ind-banda--media" : "") }); svg.appendChild(l); return l; });
+      if (canal) ind.canal = [0, 1].map(() => { const l = el("polyline", { class: "ind ind-canal" }); svg.appendChild(l); return l; });
+      ind.medias = medias.map(m => { const l = el("polyline", { class: "ind ind-media ind-media--" + m.c }); svg.appendChild(l); return l; });
+      if (panel) {
+        const top = alto + 6, bot = alto + altoPanel - 6;
+        svg.appendChild(el("line", { x1: 0, x2: ancho, y1: alto, y2: alto, class: "panel-borde" }));
+        const titulo = el("text", { x: margen, y: top + 11, class: "panel-titulo" });
+        let lo, hi;
+        if (panel.tipo === "rsi") {
+          const vs = visibles(final.panel[0]);   // escala ajustada: siempre muestra 30 y 70
+          lo = Math.min(20, Math.min(...vs) - 5); hi = Math.max(80, Math.max(...vs) + 5);
+          titulo.textContent = "RSI " + (panel.p[0] || 14);
+        } else {
+          const vs = final.panel.flatMap(visibles), m = Math.max(...vs.map(Math.abs)) || 1;
+          lo = Math.min(0, ...vs) - m * .12; hi = Math.max(0, ...vs) + m * .12;
+          titulo.textContent = "MACD " + [panel.p[0] || 12, panel.p[1] || 26, panel.p[2] || 9].join(" ");
+        }
+        yP = v => top + 16 + (hi - v) / (hi - lo) * (bot - top - 16);
+        const nivel = (v, cls, txt) => {
+          svg.appendChild(el("line", { x1: 0, x2: ancho - extra, y1: yP(v), y2: yP(v), class: "panel-nivel " + cls }));
+          if (txt) { const t = el("text", { x: ancho - extra - 4, y: yP(v) - 3, "text-anchor": "end", class: "panel-texto" }); t.textContent = txt; svg.appendChild(t); }
+        };
+        if (panel.tipo === "rsi") { nivel(70, "panel-nivel--res", "70"); nivel(50, "panel-nivel--medio", "50"); nivel(30, "panel-nivel--sop", "30"); }
+        else {
+          nivel(0, "", "0");
+          ind.hist = velas.map((_, i) => { const r = el("rect", { x: cxI(i) - anchoVela / 2, width: anchoVela, class: "ind-hist" }); svg.appendChild(r); return r; });
+        }
+        svg.appendChild(titulo);
+        const clases = panel.tipo === "rsi" ? ["ind-rsi"] : ["ind-macd", "ind-senal"];
+        ind.panel = clases.map(c => { const l = el("polyline", { class: "ind " + c }); svg.appendChild(l); return l; });
+      }
+    }
+    // líneas en el panel entre dos velas (divergencias): data-panel-lineas="vela1:vela2:alza|baja"
+    const lineasPanel = (svg.dataset.panelLineas || "").split(";").map(s => s.trim()).filter(Boolean).map(s => {
+      const [i1, i2, k] = s.split(":");
+      const v = final.panel[0];
+      const l = el("line", { x1: cxI(+i1), y1: yP(v[N0 + +i1]), x2: cxI(+i2), y2: yP(v[N0 + +i2]), class: "panel-linea directriz--" + (k || "baja") });
+      svg.appendChild(l);
+      return { g: l, desde: Math.max(+i1, +i2) };
+    });
+    // redibuja los indicadores con el precio en curso de la vela k
+    function indicadores(k, actual) {
+      if (!hayInd) return;
+      const hechas = previasV.concat(velas.slice(0, k));
+      const cierres = hechas.map(v => v[3]), hl = hechas.map(v => [v[1], v[2]]);
+      if (k < velas.length && actual) { cierres.push(actual.precio); hl.push([actual.hi, actual.lo]); }
+      const r = calcular(cierres, hl), n = cierres.length - N0;
+      const puntos = (arr, yy) => {
+        let p = "";
+        for (let i = 0; i < n; i++) { const v = arr[N0 + i]; if (v !== null && v !== undefined) p += cxI(i) + "," + yy(v).toFixed(1) + " "; }
+        return p;
+      };
+      ind.medias.forEach((l, j) => l.setAttribute("points", puntos(r.medias[j], y)));
+      ind.bandas.forEach((l, j) => l.setAttribute("points", puntos(r.bandas[j], y)));
+      ind.canal.forEach((l, j) => l.setAttribute("points", puntos(r.canal[j], y)));
+      ind.panel.forEach((l, j) => l.setAttribute("points", puntos(r.panel[j], yP)));
+      ind.hist.forEach((rc, i) => {
+        const v = i < n ? r.panel[2][N0 + i] : null;
+        if (v === null || v === undefined) { rc.style.opacity = 0; return; }
+        rc.style.opacity = 1;
+        rc.setAttribute("y", Math.min(yP(v), yP(0)));
+        rc.setAttribute("height", Math.max(Math.abs(yP(v) - yP(0)), 1));
+        rc.setAttribute("class", "ind-hist " + (v >= 0 ? "ind-hist--alza" : "ind-hist--baja"));
+      });
+    }
 
     // nombres de las zonas, encima de las velas y con fondo para que siempre se lean
     // (una zona sin nombre no lleva etiqueta; si el gráfico está oculto, el ancho se mide al mostrarlo)
@@ -166,7 +313,8 @@
     }
     function ocultar(v) { v.mecha.style.opacity = v.cuerpo.style.opacity = 0; }
 
-    const tiempos = piezas.map((v, i) => (v.patron || (orden && i >= orden.vela) ? T_PATRON : T_CONTEXTO));
+    const ritmo = Number(svg.dataset.ritmo || T_CONTEXTO);   // ms por vela de contexto
+    const tiempos = piezas.map((v, i) => (v.patron || (orden && i >= orden.vela) ? T_PATRON : ritmo));
     const total = tiempos.reduce((a, b) => a + b, 0);
     const fin = [];   // momento en que termina cada vela
     tiempos.reduce((a, t, i) => (fin[i] = a + t), 0);
@@ -233,12 +381,17 @@
     }
 
     function cuadro(ms) {
-      let acum = 0;
+      let acum = 0, k = 0, actual = null;
       piezas.forEach((v, i) => {
         const t = (ms - acum) / tiempos[i];
-        if (t <= 0) ocultar(v); else pintar(v, t);
+        if (t <= 0) ocultar(v); else {
+          pintar(v, t);
+          if (t < 1) { k = i; actual = estado(v, t); } else { k = i + 1; actual = null; }
+        }
         acum += tiempos[i];
       });
+      indicadores(k, actual);
+      lineasPanel.forEach(r => { r.g.style.opacity = ms >= fin[r.desde] ? 1 : 0; });
       if (marco) {
         const inicio = total - tiempos.slice(desde).reduce((a, b) => a + b, 0);
         marco.style.opacity = ms >= inicio ? 1 : 0;

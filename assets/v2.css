@@ -337,3 +337,31 @@ svg.velas--ancho { max-height: 240px; }
   .guia-cab__fila { flex-direction: column; align-items: flex-start; gap: 14px; }
   .insignia--grande { width: 64px; height: 64px; }
 }
+
+/* Indicadores: medias, bandas y panel inferior (RSI, MACD) */
+svg.velas--panel { max-height: 400px; }
+.velas .ind { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.velas .ind-media--1 { stroke: var(--naranja); }
+.velas .ind-media--2 { stroke: var(--turquesa); }
+.velas .ind-media--3 { stroke: #a78bfa; }
+.velas .ind-canal { stroke: #fbbf24; stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .9; }
+.velas .ind-banda { stroke: #93c5fd; stroke-width: 1.4; opacity: .85; }
+.velas .ind-banda--media { stroke-dasharray: 5 4; opacity: .6; }
+.velas .panel-borde { stroke: rgba(255,255,255,.14); }
+.velas .panel-nivel { stroke: rgba(255,255,255,.12); stroke-dasharray: 3 4; }
+.velas .panel-nivel--res { stroke: rgba(244,63,94,.55); }
+.velas .panel-nivel--medio { stroke: rgba(255,255,255,.32); }
+.velas .panel-nivel--sop { stroke: rgba(34,197,94,.55); }
+.velas .panel-titulo { font: 700 10px var(--mono); fill: #cbd5e1; letter-spacing: .04em; }
+.velas .panel-texto { font: 600 9px var(--mono); fill: var(--tenue); }
+.velas .ind-rsi { stroke: #a78bfa; }
+.velas .ind-macd { stroke: var(--turquesa); stroke-width: 1.8; }
+.velas .ind-senal { stroke: var(--naranja); stroke-width: 1.6; }
+.velas .ind-hist--alza { fill: rgba(34,197,94,.45); }
+.velas .ind-hist--baja { fill: rgba(244,63,94,.45); }
+.velas .panel-linea { stroke-width: 2; transition: opacity .35s; }
+.velas .panel-linea.directriz--baja { stroke: var(--baja); }
+.velas .panel-linea.directriz--alza { stroke: var(--alza); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 10px; font: 600 .78rem var(--mono); color: var(--suave); }
+.leyenda span::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: currentColor; }
+.ley--1 { color: var(--naranja); } .ley--2 { color: var(--turquesa); } .ley--3 { color: #a78bfa; } .ley--banda { color: #93c5fd; } .ley--canal { color: #fbbf24; }

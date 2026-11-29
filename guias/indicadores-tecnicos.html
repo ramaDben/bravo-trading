@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indicadores técnicos: guía completa — Bravo Trading</title>
+  <meta name="description" content="Aprende a usar las medias móviles exponenciales (EMA 8, 13 y 100), el RSI y el ATR: para qué sirve cada uno, cómo combinarlos y cuándo engañan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/v2.css?v=10">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="lectura-barra" aria-hidden="true"><i id="lectura"></i></div>
+
+<!-- Piezas gráficas reutilizables: escudo de insignia y sus degradados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-naranja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="g-violeta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="g-turquesa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff0de"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+    <linearGradient id="g-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a0b"/></linearGradient>
+    <symbol id="escudo" viewBox="0 0 64 64">
+      <path d="M32 3 L57 12 V31 C57 47 46 57 32 61 C18 57 7 47 7 31 V12 Z"/>
+      <path d="M32 9 L51 16 V31 C51 43 43 51 32 55 C21 51 13 43 13 31 V16 Z" fill="rgba(0,0,0,.28)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="contenedor">
+    <div class="nav__barra vidrio">
+      <a class="marca" href="../index.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="24" y1="20" x2="24" y2="44"/><rect x="20.5" y="27" width="7" height="11" rx="1.5" stroke="none"/><line x1="40" y1="16" x2="40" y2="38"/><rect x="36.5" y="20" width="7" height="12" rx="1.5" stroke="none"/></g></svg>
+        Bravo <em>Trading</em>
+      </a>
+      <nav class="nav__enlaces">
+        <a href="../index.html#intermercado">Intermercado</a>
+        <a href="../index.html#niveles">Guías</a>
+        <a href="../index.html#sobre-mi">Sobre mí</a>
+        <a class="boton boton--naranja" href="#suscribete">Suscríbete gratis</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="guia-cab">
+    <div class="contenedor">
+      <p class="miga"><a href="../index.html">Inicio</a> / <a href="../index.html#niveles">Guías</a> / Indicadores técnicos</p>
+      <div class="guia-cab__fila">
+        <svg class="insignia insignia--grande" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-oro)"/><path d="M16 34 C21 20 26 20 31 32 S41 44 48 28" stroke="#fff" stroke-width="3" fill="none"/></svg>
+        <div>
+          <span class="sobretitulo">// Nivel 04 · Intermedio</span>
+          <h1>Indicadores técnicos: <span class="degradado">el precio manda, el indicador confirma</span></h1>
+        </div>
+      </div>
+      <p class="hero__bajada">Medias móviles, RSI y ATR: qué mide cada uno, cómo los uso y en qué momentos te mienten. Con lo que ya sabes de zonas, tendencia y velas, los indicadores dejan de ser adornos y pasan a ser una segunda opinión.</p>
+      <div class="guia-meta"><span class="vidrio">14 min de lectura</span><span class="vidrio">12 gráficos animados</span><span class="vidrio">Gratis</span></div>
+    </div>
+  </section>
+
+  <div class="contenedor guia">
+    <aside class="indice vidrio">
+      <strong>En esta guía</strong>
+      <ol>
+        <li><a href="#que-es">Qué es un indicador</a></li>
+        <li><a href="#medias">Medias móviles (EMA)</a></li>
+        <li><a href="#rsi">RSI</a></li>
+        <li><a href="#atr">ATR</a></li>
+        <li><a href="#no-uso">Lo que no uso</a></li>
+        <li><a href="#combinar">Cómo combinarlos</a></li>
+        <li><a href="#errores">Errores comunes</a></li>
+        <li><a href="#resumen">Resumen</a></li>
+        <li><a href="#preguntas">Preguntas frecuentes</a></li>
+      </ol>
+    </aside>
+
+    <article class="articulo">
+      <h2 id="que-es">Qué es un indicador</h2>
+      <p>Un <strong>indicador</strong> es un cálculo hecho con los precios pasados que se dibuja en el gráfico. No sabe nada que el precio no sepa: toma los últimos cierres y los resume en una línea o en un número.</p>
+      <p>Por eso va siempre <strong>un paso detrás</strong> del precio. No predice; ordena lo que ya pasó para que lo veas más claro. Hay tres familias:</p>
+      <ul>
+        <li><strong>De tendencia</strong> (las medias móviles): te dicen hacia dónde va el mercado.</li>
+        <li><strong>De impulso</strong> (el RSI): te dicen con cuánta fuerza se mueve y cuándo esa fuerza se agota.</li>
+        <li><strong>De volatilidad</strong> (el ATR): te dicen cuánto se está moviendo el precio.</li>
+      </ul>
+      <div class="clave vidrio">
+        <p><strong>Idea clave:</strong> el precio manda y el indicador confirma. Primero lees lo que aprendiste en los niveles 01 a 03 (zonas, tendencia y velas); el indicador viene después, para darte más o menos confianza.</p>
+      </div>
+
+      <h2 id="medias">Medias móviles exponenciales (EMA)</h2>
+      <p>Una <strong>media móvil</strong> es el promedio de los últimos cierres, recalculado en cada vela. La <strong>exponencial (EMA)</strong> le da más peso a las velas recientes, así que reacciona antes que la media simple. Es la que uso siempre, y trabajo con tres:</p>
+      <ul>
+        <li><strong>EMA 8 y EMA 13:</strong> las rápidas. Siguen al precio de cerca y las uso para tres cosas:
+          <ul>
+            <li><strong>Medir el impulso:</strong> mientras la 8 va sobre la 13 y se separan, el movimiento tiene fuerza.</li>
+            <li><strong>Reconocer un posible cambio:</strong> cuando se juntan y la 8 cruza a la 13, la tendencia se frena y puede darse vuelta.</li>
+            <li><strong>Entrar:</strong> el cruce a favor de la tendencia es mi señal de entrada.</li>
+          </ul>
+        </li>
+        <li><strong>EMA 100:</strong> la lenta. En el gráfico de 5 minutos la uso como <strong>zona importante de reacción</strong>: cuando el precio llega a ella, suele frenarse y rebotar, igual que en un soporte o una resistencia.</li>
+      </ul>
+      <figure class="figura vidrio">
+        <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span></div>
+        <svg class="velas velas--ancho" data-alto="250" data-calentar="40" data-ritmo="260" data-medias="ema:8; ema:13" data-velas="100,100.32,99.48,99.93; 99.93,100.31,99.55,99.73; 99.73,100.11,99.4,99.89; 99.89,99.98,99.39,99.64; 99.64,99.86,99.52,99.71; 99.71,99.82,99.31,99.67; 99.67,99.8,99.24,99.41; 99.41,99.69,99.01,99.47; 99.47,99.58,98.95,99.19; 99.19,99.48,98.78,99.2; 99.2,99.58,98.54,98.94; 98.94,99.13,98.47,98.71; 98.71,98.92,98.3,98.7; 98.7,99.42,98.57,98.98; 98.98,99.13,98.6,98.77; 98.77,98.94,98.37,98.63; 98.63,99.06,98.45,98.77; 98.77,99.21,98.53,99.13; 99.13,99.45,98.84,99.23; 99.23,99.67,98.88,99.21; 99.21,99.86,98.9,99.59; 99.59,99.92,99.23,99.33; 99.33,100.04,98.96,99.63; 99.63,100.03,99.16,99.53; 99.53,99.76,99.1,99.33; 99.33,99.45,98.8,99.11; 99.11,99.22,98.92,99.03; 99.03,99.46,98.89,99.3; 99.3,99.51,99.03,99.13; 99.13,99.31,98.99,99.23; 99.23,99.5,99.02,99.38; 99.38,99.47,98.94,99.34; 99.34,99.73,99.21,99.43; 99.43,99.6,98.96,99.17; 99.17,99.38,98.79,98.91; 98.91,99.31,98.31,98.76; 98.76,99.18,98.5,98.93; 98.93,99.04,98.81,98.93; 98.93,99.14,98.67,98.85; 98.85,99.35,98.71,98.96; 98.96,99.77,98.53,99.68; 99.68,100.56,99.54,100.29; 100.29,101.53,100.2,101.24; 101.24,102.41,100.8,102.13; 102.13,103.1,101.8,102.7; 102.7,103.68,102.49,103.51; 103.51,103.65,102.41,102.77; 102.77,103.05,101.92,102.29; 102.29,102.49,101.54,101.7; 101.7,102.08,100.35,100.8; 100.8,102.28,100.42,101.89; 101.89,102.75,101.53,102.37; 102.37,103.22,102.1,103.06; 103.06,104.2,102.97,103.99; 103.99,104.59,103.81,104.5; 104.5,105.42,104.16,105.24; 105.24,105.67,103.97,104.22; 104.22,104.64,103.19,103.63; 103.63,104.07,102.9,103.12; 103.12,103.28,102.31,102.47; 102.47,103.69,102.32,103.53; 103.53,104.51,103.12,104.2; 104.2,105.53,103.95,105.14; 105.14,106.33,104.76,106.01; 106.01,106.97,105.68,106.86; 106.86,107.28,105.76,106.13; 106.13,106.49,105.41,105.67; 105.67,105.82,104.91,105.28; 105.28,105.48,104.19,104.56; 104.56,105.92,104.34,105.48; 105.48,106.2,105.05,105.97; 105.97,107.26,105.83,106.91"></svg>
+        <figcaption>Tendencia alcista: el precio va sobre la EMA 8 y la 13, y la 8 se mantiene sobre la 13. En cada retroceso se acercan, y al retomar la subida vuelven a abrirse.</figcaption>
+      </figure>
+      <h3>La EMA 100 como zona de reacción</h3>
+      <p>La EMA 100 se mueve lento, así que funciona como un piso (o techo) que acompaña a la tendencia. No la trates como una línea exacta: es una <strong>zona</strong>. El precio puede pasarla un poco y volver.</p>
+      <figure class="figura vidrio">
+        <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span><span class="ley--3">EMA 100</span></div>
+        <svg class="velas velas--ancho" data-alto="260" data-calentar="120" data-ritmo="260" data-medias="ema:8; ema:13; ema:100" data-marcas="14:l:Reacción en EMA 100:alza; 17:h:8 cruza sobre 13:alza" data-velas="100,100.24,99.75,99.87; 99.87,100.61,99.51,100.17; 100.17,100.44,99.64,99.98; 99.98,100.29,99.81,100.13; 100.13,100.41,99.56,99.91; 99.91,100.23,99.71,99.79; 99.79,100.43,99.38,100.12; 100.12,100.48,99.55,99.98; 99.98,100.54,99.81,100.09; 100.09,100.29,99.81,100.1; 100.1,100.54,99.88,100.1; 100.1,100.55,99.7,100.13; 100.13,100.4,99.66,99.97; 99.97,100.63,99.6,100.2; 100.2,100.39,99.59,99.98; 99.98,100.14,99.64,99.85; 99.85,100.29,99.2,99.6; 99.6,99.79,99.3,99.49; 99.49,99.79,99.07,99.46; 99.46,100.07,99.03,99.73; 99.73,100.08,99.31,99.69; 99.69,99.99,99.27,99.49; 99.49,99.73,99.11,99.37; 99.37,99.97,98.98,99.7; 99.7,99.88,99.36,99.47; 99.47,99.92,99.29,99.57; 99.57,99.8,99.4,99.52; 99.52,100.04,99.34,99.65; 99.65,99.84,99.21,99.58; 99.58,99.99,99.4,99.73; 99.73,100.17,99.5,99.76; 99.76,100.09,99.32,99.88; 99.88,100.52,99.52,100.15; 100.15,100.4,99.77,100.23; 100.23,100.53,99.65,100.04; 100.04,100.26,99.44,99.81; 99.81,100.48,99.59,100.11; 100.11,100.45,99.74,100.13; 100.13,100.58,99.56,99.98; 99.98,100.65,99.85,100.28; 100.28,100.66,99.94,100.35; 100.35,100.63,100.1,100.52; 100.52,101.18,100.1,100.78; 100.78,101.2,100.57,100.68; 100.68,100.98,100.22,100.62; 100.62,101.2,100.43,100.88; 100.88,100.98,100.27,100.69; 100.69,101.28,100.37,100.88; 100.88,101.1,100.28,100.67; 100.67,101.19,100.32,100.81; 100.81,101.27,100.61,100.96; 100.96,101.45,100.75,101.26; 101.26,101.7,100.99,101.5; 101.5,101.65,101.15,101.53; 101.53,101.74,101.24,101.38; 101.38,101.56,100.98,101.2; 101.2,101.49,100.83,101.25; 101.25,101.4,101.09,101.28; 101.28,101.47,100.91,101.06; 101.06,101.69,100.94,101.33; 101.33,101.46,101.04,101.36; 101.36,101.87,100.98,101.51; 101.51,101.8,101.18,101.38; 101.38,101.78,100.9,101.25; 101.25,101.51,100.7,100.99; 100.99,101.42,100.48,100.93; 100.93,101.35,100.69,100.82; 100.82,101.02,100.57,100.8; 100.8,100.94,100.39,100.76; 100.76,101.09,100.35,100.99; 100.99,101.55,100.68,101.25; 101.25,101.48,100.66,101.09; 101.09,101.38,100.64,101.05; 101.05,101.48,100.55,100.88; 100.88,101.46,100.62,101.01; 101.01,101.54,100.62,101.33; 101.33,101.6,100.98,101.18; 101.18,101.7,100.92,101.37; 101.37,101.5,100.89,101.28; 101.28,101.54,100.58,101.02; 101.02,101.48,100.59,101.2; 101.2,101.39,100.98,101.14; 101.14,101.41,100.61,100.97; 100.97,101.36,100.64,100.96; 100.96,101.09,100.61,100.83; 100.83,100.92,100.59,100.81; 100.81,101.24,100.6,100.81; 100.81,101.14,100.48,100.79; 100.79,101,100.45,100.87; 100.87,100.98,100.62,100.77; 100.77,101.07,100.43,100.56; 100.56,101,100.1,100.34; 100.34,100.65,99.7,100.13; 100.13,100.3,99.69,100.18; 100.18,100.27,99.82,100.12; 100.12,100.66,99.68,100.34; 100.34,100.58,99.91,100.37; 100.37,100.85,100.11,100.53; 100.53,100.99,100.36,100.84; 100.84,101.06,100.4,100.61; 100.61,100.83,99.97,100.35; 100.35,100.57,99.85,100.17; 100.17,100.26,100,100.13; 100.13,100.54,99.72,100.2; 100.2,100.57,100.11,100.38; 100.38,100.54,100.11,100.32; 100.32,100.84,100.03,100.63; 100.63,100.82,100.04,100.36; 100.36,100.96,99.99,100.59; 100.59,100.95,100.15,100.45; 100.45,100.88,100.06,100.7; 100.7,100.89,100.05,100.45; 100.45,101.01,100.14,100.76; 100.76,101.21,100.44,100.95; 100.95,101.48,100.65,101.27; 101.27,101.7,101.06,101.35; 101.35,101.65,100.94,101.19; 101.19,101.75,100.96,101.5; 101.5,101.78,101.15,101.49; 101.49,101.64,101.14,101.27; 101.27,102.07,101.16,101.69; 101.69,102.41,101.33,102.03; 102.03,102.53,101.72,102.37; 102.37,102.69,101.96,102.51; 102.51,102.79,102.39,102.63; 102.63,103.13,102.29,103.03; 103.03,103.19,102.31,102.5; 102.5,102.95,101.43,101.78; 101.78,102.13,100.95,101.24; 101.24,101.56,100.8,100.88; 100.88,101.26,100.31,100.51; 100.51,100.9,100.26,100.49; 100.49,100.91,100.35,100.43; 100.43,100.87,100.23,100.34; 100.34,101.05,100.09,100.78; 100.78,101.64,100.43,101.2; 101.2,102.21,100.78,101.77; 101.77,102.37,101.63,102.13; 102.13,103,101.79,102.87; 102.87,104.02,102.54,103.59; 103.59,104.47,103.29,104.26; 104.26,104.89,104.08,104.57; 104.57,105.43,104.42,105.09"></svg>
+        <figcaption>El precio retrocede hasta la EMA 100, la toca, reacciona y la EMA 8 vuelve a cruzar sobre la 13: la tendencia se retoma.</figcaption>
+      </figure>
+      <p>Para qué sirven, en resumen:</p>
+      <ul>
+        <li><strong>Leer la tendencia de un vistazo:</strong> precio sobre las medias y medias subiendo = alcista. Precio debajo y medias bajando = bajista.</li>
+        <li><strong>Medir el impulso:</strong> la EMA 8 sobre la 13 y separándose = el movimiento tiene fuerza. Juntándose = se está cansando.</li>
+        <li><strong>Encontrar zonas de entrada:</strong> los retrocesos a la EMA 100 son lugares donde esperar una reacción, igual que una zona del nivel 01.</li>
+      </ul>
+      <p><strong>Cuándo engañan:</strong> en un mercado lateral. Las medias se aplanan, se enredan, y la 8 cruza a la 13 una y otra vez. Cada cruce parece una señal y ninguna lo es.</p>
+      <figure class="figura vidrio">
+        <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span></div>
+        <svg class="velas velas--ancho" data-alto="220" data-calentar="40" data-ritmo="260" data-medias="ema:8; ema:13" data-velas="100,100.37,99.82,99.96; 99.96,100.3,99.72,100.01; 100.01,100.5,99.66,100.35; 100.35,100.48,100,100.32; 100.32,100.45,100.09,100.33; 100.33,100.56,100.15,100.4; 100.4,100.84,99.77,100.15; 100.15,100.35,99.74,100.16; 100.16,100.42,99.93,100.26; 100.26,100.89,99.94,100.49; 100.49,100.61,99.72,100.17; 100.17,100.33,99.84,100.01; 100.01,100.38,99.48,99.68; 99.68,100.12,99.58,99.93; 99.93,100.2,99.64,100.09; 100.09,100.26,99.42,99.72; 99.72,100.32,99.47,100.11; 100.11,100.91,99.85,100.48; 100.48,100.89,100.08,100.6; 100.6,100.84,100.46,100.69; 100.69,101.11,100.04,100.42; 100.42,100.59,99.88,100.03; 100.03,100.41,99.6,100.05; 100.05,100.21,99.27,99.7; 99.7,100.11,99.15,99.45; 99.45,99.69,99.13,99.25; 99.25,99.34,98.43,98.87; 98.87,99.04,98.5,98.84; 98.84,99.02,98.41,98.79; 98.79,99.37,98.61,99.07; 99.07,99.23,98.72,99.08; 99.08,99.3,98.92,99.2; 99.2,99.48,98.8,99.2; 99.2,99.63,99.01,99.33; 99.33,99.75,99.14,99.29; 99.29,99.38,98.93,99.11; 99.11,99.76,99.01,99.51; 99.51,100.05,99.3,99.91; 99.91,100.47,99.78,100.18; 100.18,100.56,99.77,100.35; 100.35,101.19,100.02,100.75; 100.75,101.42,100.45,101.08; 101.08,101.6,100.99,101.46; 101.46,101.76,101.05,101.67; 101.67,102.77,101.23,102.43; 102.43,102.99,102.12,102.9; 102.9,103.16,102.28,102.63; 102.63,102.83,101.54,101.99; 101.99,102.1,101.53,101.81; 101.81,102.16,101.12,101.53; 101.53,101.89,100.25,100.59; 100.59,100.96,99.38,99.8; 99.8,100.89,99.47,100.68; 100.68,101.62,100.28,101.21; 101.21,102.38,100.83,102.14; 102.14,103.01,101.85,102.61; 102.61,103.13,102.39,102.82; 102.82,103.77,102.51,103.47; 103.47,103.58,102.83,103.14; 103.14,103.59,102,102.41; 102.41,102.76,101.31,101.53; 101.53,101.88,100.55,100.85; 100.85,101.09,100.28,100.67; 100.67,100.78,99.97,100.32; 100.32,100.61,100.02,100.52; 100.52,101.07,100.35,100.82; 100.82,101.33,100.55,101; 101,101.45,100.58,101.14"></svg>
+        <figcaption>Lateral: la EMA 8 y la 13 se cruzan varias veces y el precio va de un lado a otro. Aquí los cruces no te dicen nada.</figcaption>
+      </figure>
+
+      <h2 id="rsi">RSI: la fuerza del movimiento</h2>
+      <p>El <strong>RSI</strong> (índice de fuerza relativa) compara cuánto subió el precio con cuánto bajó en las últimas 14 velas, y lo resume en un número de 0 a 100. Se dibuja en un panel aparte, debajo del gráfico.</p>
+      <ul>
+        <li><strong>Sobre 50:</strong> mandan los compradores. <strong>Bajo 50:</strong> mandan los vendedores.</li>
+        <li><strong>Sobre 70:</strong> zona de sobrecompra. El precio subió rápido.</li>
+        <li><strong>Bajo 30:</strong> zona de sobreventa. El precio cayó rápido.</li>
+      </ul>
+      <p>El error más común es leer «sobrecompra» como «va a bajar». En una tendencia alcista fuerte el RSI <strong>vive</strong> entre 50 y 70 y toca 70 una y otra vez: eso es fuerza, no una señal de venta.</p>
+      <figure class="figura vidrio">
+        <svg class="velas velas--ancho velas--panel" data-alto="230" data-calentar="44" data-ritmo="260" data-panel="rsi:14" data-panel-alto="140" data-marcas="5:h:Pasa de 70:neutra; 10:l:Vuelve a 50:alza; 18:l:Vuelve a 50:alza; 26:l:Vuelve a 50:alza" data-velas="100,100.28,99.79,100.07; 100.07,100.49,99.71,100.22; 100.22,100.52,99.86,100.4; 100.4,101.04,100,100.66; 100.66,100.9,100.23,100.81; 100.81,101.17,100.6,101.06; 101.06,101.36,100.36,100.78; 100.78,100.98,100.33,100.76; 100.76,101.3,100.56,101.02; 101.02,101.31,100.88,101.11; 101.11,101.46,100.98,101.35; 101.35,101.69,100.67,101.12; 101.12,101.26,101,101.1; 101.1,101.55,100.67,100.95; 100.95,101.21,100.78,100.98; 100.98,101.32,100.59,101.02; 101.02,101.27,100.49,100.73; 100.73,100.83,100.14,100.56; 100.56,100.65,100.16,100.42; 100.42,101.07,100.3,100.67; 100.67,101.18,100.24,100.83; 100.83,101.15,100.26,100.63; 100.63,100.93,100.39,100.81; 100.81,100.94,100.2,100.59; 100.59,100.85,100.34,100.66; 100.66,101.11,100.04,100.44; 100.44,100.88,99.89,100.14; 100.14,100.62,99.79,100.36; 100.36,100.62,100,100.19; 100.19,100.42,99.88,100.02; 100.02,100.53,99.57,100.31; 100.31,100.96,99.99,100.53; 100.53,100.79,100.2,100.4; 100.4,100.79,100.22,100.68; 100.68,101.07,100.28,100.7; 100.7,101.02,100.33,100.81; 100.81,101.18,100.3,100.63; 100.63,101.22,100.27,100.9; 100.9,101.23,100.56,101.01; 101.01,101.48,100.75,101.29; 101.29,101.89,100.96,101.53; 101.53,101.72,100.98,101.41; 101.41,101.73,101.03,101.32; 101.32,101.41,100.84,101.12; 101.12,101.3,100.58,100.91; 100.91,101.16,100.27,100.65; 100.65,100.97,100.16,100.53; 100.53,101.6,100.21,101.39; 101.39,102.25,101.01,101.9; 101.9,103.01,101.5,102.8; 102.8,103.91,102.47,103.5; 103.5,104.63,103.07,104.19; 104.19,104.46,103.36,103.63; 103.63,103.77,102.48,102.87; 102.87,103.3,101.75,102.01; 102.01,103.13,101.66,102.8; 102.8,104.07,102.65,103.72; 103.72,104.62,103.43,104.26; 104.26,105.67,104.02,105.34; 105.34,106.17,104.97,105.85; 105.85,106.17,104.91,105.25; 105.25,105.34,104.57,104.71; 104.71,104.95,103.35,103.67; 103.67,104.81,103.34,104.64; 104.64,105.68,104.55,105.36; 105.36,106.47,105.2,106.21; 106.21,106.82,106.08,106.72; 106.72,107.44,106.57,107.24; 107.24,107.4,106.26,106.35; 106.35,106.61,105.71,105.93; 105.93,106.23,104.75,105.04; 105.04,106.17,104.63,106; 106,107.14,105.77,107.06; 107.06,108.3,106.82,108.12"></svg>
+        <figcaption>Mientras el precio no tiene dirección, el RSI ronda los 50. Cuando empieza la subida pasa de 70, y en cada retroceso se apoya cerca de 50: esos retrocesos son los momentos de compra.</figcaption>
+      </figure>
+      <h3>La divergencia: cuando el impulso se agota</h3>
+      <p>Una <strong>divergencia bajista</strong> aparece cuando el precio hace un máximo más alto, pero el RSI hace un máximo más bajo. El precio sube, pero cada vez con menos fuerza. Es un aviso, no una orden: la confirmación la da la estructura, igual que en el nivel 02.</p>
+      <figure class="figura vidrio">
+        <svg class="velas velas--ancho velas--panel" data-alto="230" data-calentar="40" data-ritmo="260" data-panel="rsi:14" data-panel-alto="140" data-marcas="11:h:Máx:neutra; 28:h:Máx ↑:alza" data-panel-lineas="11:28:baja" data-velas="100,100.42,99.62,99.83; 99.83,100.23,99.64,99.93; 99.93,100.11,99.82,99.99; 99.99,100.38,99.62,99.98; 99.98,100.2,99.51,99.84; 99.84,100.32,99.43,99.99; 99.99,100.58,99.76,100.14; 100.14,100.59,99.71,100.15; 100.15,100.45,99.74,100.15; 100.15,100.41,99.8,100.02; 100.02,100.19,99.37,99.77; 99.77,99.91,99.6,99.71; 99.71,100.13,99.34,99.75; 99.75,100.01,99.14,99.53; 99.53,99.78,99.36,99.68; 99.68,99.87,99.31,99.55; 99.55,99.69,99.31,99.41; 99.41,99.62,98.77,99.18; 99.18,99.88,98.83,99.43; 99.43,99.81,99.26,99.55; 99.55,100.17,99.28,99.74; 99.74,100.15,99.65,99.8; 99.8,99.96,99.17,99.57; 99.57,99.94,99.07,99.48; 99.48,99.78,99.24,99.48; 99.48,99.77,98.89,99.29; 99.29,99.71,99.01,99.51; 99.51,99.69,99.08,99.45; 99.45,99.53,98.94,99.27; 99.27,99.87,99.19,99.43; 99.43,99.73,98.93,99.24; 99.24,99.85,98.95,99.46; 99.46,99.63,99.21,99.44; 99.44,99.9,99.02,99.46; 99.46,99.59,99.27,99.38; 99.38,99.5,99.29,99.38; 99.38,99.62,99.09,99.22; 99.22,99.62,98.66,98.99; 98.99,99.3,98.71,99.17; 99.17,99.37,98.77,99.04; 99.04,99.34,98.9,99.18; 99.18,99.33,98.81,99.03; 99.03,99.61,98.75,99.27; 99.27,99.56,98.92,99.46; 99.46,99.99,99.1,99.59; 99.59,100.09,99.51,99.72; 99.72,101.11,99.62,100.86; 100.86,102.44,100.72,102.08; 102.08,103.33,101.9,102.99; 102.99,104.41,102.79,104.08; 104.08,105.44,103.85,105.34; 105.34,106.49,104.93,106.29; 106.29,106.48,105.34,105.6; 105.6,105.89,104.47,104.9; 104.9,105.01,103.65,103.95; 103.95,104.22,102.63,102.98; 102.98,103.95,102.79,103.51; 103.51,104.34,103.23,104; 104,105.09,103.9,104.8; 104.8,105.67,104.36,105.29; 105.29,105.82,105.1,105.61; 105.61,106.4,105.49,105.95; 105.95,106.72,105.85,106.61; 106.61,106.99,106.1,106.46; 106.46,106.7,105.75,106.06; 106.06,106.14,105.33,105.65; 105.65,106.42,105.38,106.18; 106.18,107.03,105.95,106.8; 106.8,107.33,106.7,107.16; 107.16,107.4,106.05,106.22; 106.22,106.56,104.86,105.25; 105.25,105.59,104.06,104.31; 104.31,104.47,102.92,103.15; 103.15,103.41,101.67,101.98; 101.98,102.42,100.79,100.91"></svg>
+        <figcaption>El precio marca un máximo más alto, pero el RSI no lo acompaña (línea roja). Poco después la subida se agota y el precio cae.</figcaption>
+      </figure>
+
+      <h2 id="atr">ATR: cuánto se mueve el mercado</h2>
+      <p>El <strong>ATR</strong> (rango verdadero promedio) mide cuánto se mueve el precio por vela, en promedio, en las últimas 14 velas. No dice si sube o baja: dice si el mercado está tranquilo o agitado. Un ATR alto significa velas grandes; uno bajo, velas chicas.</p>
+      <p>Una forma práctica de usarlo es el <strong>canal ATR</strong> (también se conoce como canal de Keltner): se dibuja una línea sobre la EMA 13 y otra bajo ella, a una distancia de una o dos veces el ATR. El canal se ensancha cuando el mercado se agita y se angosta cuando se calma.</p>
+      <figure class="figura vidrio">
+        <div class="leyenda"><span class="ley--2">EMA 13</span><span class="ley--canal">Canal ATR</span></div>
+        <svg class="velas velas--ancho" data-alto="250" data-calentar="40" data-ritmo="260" data-medias="ema:13:2" data-canal="13:14:1.5" data-velas="100,100.32,99.48,99.93; 99.93,100.31,99.55,99.73; 99.73,100.11,99.4,99.89; 99.89,99.98,99.39,99.64; 99.64,99.86,99.52,99.71; 99.71,99.82,99.31,99.67; 99.67,99.8,99.24,99.41; 99.41,99.69,99.01,99.47; 99.47,99.58,98.95,99.19; 99.19,99.48,98.78,99.2; 99.2,99.58,98.54,98.94; 98.94,99.13,98.47,98.71; 98.71,98.92,98.3,98.7; 98.7,99.42,98.57,98.98; 98.98,99.13,98.6,98.77; 98.77,98.94,98.37,98.63; 98.63,99.06,98.45,98.77; 98.77,99.21,98.53,99.13; 99.13,99.45,98.84,99.23; 99.23,99.67,98.88,99.21; 99.21,99.86,98.9,99.59; 99.59,99.92,99.23,99.33; 99.33,100.04,98.96,99.63; 99.63,100.03,99.16,99.53; 99.53,99.76,99.1,99.33; 99.33,99.45,98.8,99.11; 99.11,99.22,98.92,99.03; 99.03,99.46,98.89,99.3; 99.3,99.51,99.03,99.13; 99.13,99.31,98.99,99.23; 99.23,99.5,99.02,99.38; 99.38,99.47,98.94,99.34; 99.34,99.73,99.21,99.43; 99.43,99.6,98.96,99.17; 99.17,99.38,98.79,98.91; 98.91,99.31,98.31,98.76; 98.76,99.18,98.5,98.93; 98.93,99.04,98.81,98.93; 98.93,99.14,98.67,98.85; 98.85,99.35,98.71,98.96; 98.96,99.77,98.53,99.68; 99.68,100.56,99.54,100.29; 100.29,101.53,100.2,101.24; 101.24,102.41,100.8,102.13; 102.13,103.1,101.8,102.7; 102.7,103.68,102.49,103.51; 103.51,103.65,102.41,102.77; 102.77,103.05,101.92,102.29; 102.29,102.49,101.54,101.7; 101.7,102.08,100.35,100.8; 100.8,102.28,100.42,101.89; 101.89,102.75,101.53,102.37; 102.37,103.22,102.1,103.06; 103.06,104.2,102.97,103.99; 103.99,104.59,103.81,104.5; 104.5,105.42,104.16,105.24; 105.24,105.67,103.97,104.22; 104.22,104.64,103.19,103.63; 103.63,104.07,102.9,103.12; 103.12,103.28,102.31,102.47; 102.47,103.69,102.32,103.53; 103.53,104.51,103.12,104.2; 104.2,105.53,103.95,105.14; 105.14,106.33,104.76,106.01; 106.01,106.97,105.68,106.86; 106.86,107.28,105.76,106.13; 106.13,106.49,105.41,105.67; 105.67,105.82,104.91,105.28; 105.28,105.48,104.19,104.56; 104.56,105.92,104.34,105.48; 105.48,106.2,105.05,105.97; 105.97,107.26,105.83,106.91"></svg>
+        <figcaption>Canal ATR sobre la EMA 13: acompaña al precio y su ancho cambia con la volatilidad. Los bordes muestran hasta dónde suele llegar el precio en condiciones normales.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Niveles clave:</strong> los bordes del canal marcan hasta dónde se estira el precio normalmente. Un precio fuera del canal está estirado.</li>
+        <li><strong>Dónde poner el stop:</strong> un stop dentro del ruido normal del mercado se toca por azar. El ATR te dice cuánto espacio necesita la operación.</li>
+      </ul>
+      <div class="clave vidrio">
+        <p><strong>Cómo lo uso yo:</strong> sé usar los canales ATR y son una buena opción para marcar niveles o decidir el stop. Pero hoy mi operativa se basa en la <strong>estructura</strong>: los máximos y mínimos del nivel 02. El stop va donde la estructura dice que mi idea dejó de valer, no a una distancia fija.</p>
+      </div>
+
+      <h2 id="no-uso">Lo que no uso: MACD y Bollinger</h2>
+      <p>Te los nombro porque los vas a ver en todas partes, pero no están en mi gráfico:</p>
+      <ul>
+        <li><strong>MACD:</strong> mide la distancia entre dos medias exponenciales y sus cruces. Lo usé, pero hoy el cruce de la EMA 8 con la 13 me muestra lo mismo directo sobre el precio.</li>
+        <li><strong>Bandas de Bollinger:</strong> una media con dos bandas que se abren y cierran según la volatilidad. Para ver si el precio está estirado ya tengo el RSI, y en mi gráfico principal serían ruido visual. Ahí ya tengo la EMA 8, la 13 y la 100, los soportes y resistencias, los niveles clave y las velas.</li>
+      </ul>
+
+      <h2 id="combinar">Cómo combinarlos</h2>
+      <p>Más indicadores no es más información. RSI, MACD y estocástico miden lo mismo (el impulso): si los pones juntos, solo ves tres veces la misma señal. Lo que funciona es <strong>uno de cada familia</strong>, sobre una lectura limpia del precio:</p>
+      <ol>
+        <li><strong>Tendencia con las EMA:</strong> ¿el precio está sobre o bajo las medias? ¿La EMA 8 va sobre la 13?</li>
+        <li><strong>Zona con el precio:</strong> ¿el retroceso llega a un soporte, a la EMA 100 o al último mínimo más alto?</li>
+        <li><strong>Impulso con el RSI:</strong> ¿se apoya en 50 en el retroceso? ¿Hay divergencia?</li>
+        <li><strong>Entrada con una vela:</strong> la confirmación del nivel 03.</li>
+      </ol>
+      <p><strong>Así se ve mi gráfico:</strong> la EMA 8, la 13 y la 100 sobre el precio, las líneas de tendencia, el soporte y la resistencia clave, y abajo el RSI de 14 con sus niveles 70, 50 y 30. Nada más. Lo que manda es la estructura; las medias y el RSI la confirman.</p>
+      <div class="clave vidrio">
+        <p><strong>Regla práctica:</strong> si el precio y el indicador dicen cosas distintas, gana el precio. El indicador está hecho con precios pasados; el precio es lo que está pasando ahora.</p>
+      </div>
+
+      <h2 id="errores">Errores comunes</h2>
+      <p>En cada ejemplo, a la izquierda el error y a la derecha cómo hacerlo bien.</p>
+      <div class="casos">
+        <div class="caso-error vidrio">
+          <h3>Vender solo porque el RSI pasó de 70</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas velas--panel" data-alto="300" data-calentar="45" data-ritmo="260" data-panel="rsi:14" data-panel-alto="150" data-orden="venta:6:1:105" data-velas="100,100.28,99.79,100.07; 100.07,100.49,99.71,100.22; 100.22,100.52,99.86,100.4; 100.4,101.04,100,100.66; 100.66,100.9,100.23,100.81; 100.81,101.17,100.6,101.06; 101.06,101.36,100.36,100.78; 100.78,100.98,100.33,100.76; 100.76,101.3,100.56,101.02; 101.02,101.31,100.88,101.11; 101.11,101.46,100.98,101.35; 101.35,101.69,100.67,101.12; 101.12,101.26,101,101.1; 101.1,101.55,100.67,100.95; 100.95,101.21,100.78,100.98; 100.98,101.32,100.59,101.02; 101.02,101.27,100.49,100.73; 100.73,100.83,100.14,100.56; 100.56,100.65,100.16,100.42; 100.42,101.07,100.3,100.67; 100.67,101.18,100.24,100.83; 100.83,101.15,100.26,100.63; 100.63,100.93,100.39,100.81; 100.81,100.94,100.2,100.59; 100.59,100.85,100.34,100.66; 100.66,101.11,100.04,100.44; 100.44,100.88,99.89,100.14; 100.14,100.62,99.79,100.36; 100.36,100.62,100,100.19; 100.19,100.42,99.88,100.02; 100.02,100.53,99.57,100.31; 100.31,100.96,99.99,100.53; 100.53,100.79,100.2,100.4; 100.4,100.79,100.22,100.68; 100.68,101.07,100.28,100.7; 100.7,101.02,100.33,100.81; 100.81,101.18,100.3,100.63; 100.63,101.22,100.27,100.9; 100.9,101.23,100.56,101.01; 101.01,101.48,100.75,101.29; 101.29,101.89,100.96,101.53; 101.53,101.72,100.98,101.41; 101.41,101.73,101.03,101.32; 101.32,101.41,100.84,101.12; 101.12,101.3,100.58,100.91; 100.91,101.16,100.27,100.65; 100.65,100.97,100.16,100.53; 100.53,101.6,100.21,101.39; 101.39,102.25,101.01,101.9; 101.9,103.01,101.5,102.8; 102.8,103.91,102.47,103.5; 103.5,104.63,103.07,104.19; 104.19,104.46,103.36,103.63; 103.63,103.77,102.48,102.87; 102.87,103.3,101.75,102.01; 102.01,103.13,101.66,102.8; 102.8,104.07,102.65,103.72; 103.72,104.62,103.43,104.26; 104.26,105.67,104.02,105.34; 105.34,106.17,104.97,105.85; 105.85,106.17,104.91,105.25"></svg>
+              <p>«Está sobrecomprado, tiene que bajar»: vendes con el RSI sobre 70 en plena tendencia alcista. El precio retrocede un poco, sigue subiendo y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas velas--panel" data-alto="300" data-calentar="45" data-ritmo="260" data-panel="rsi:14" data-panel-alto="150" data-orden="compra:10:1:101.4:105.6" data-velas="100,100.28,99.79,100.07; 100.07,100.49,99.71,100.22; 100.22,100.52,99.86,100.4; 100.4,101.04,100,100.66; 100.66,100.9,100.23,100.81; 100.81,101.17,100.6,101.06; 101.06,101.36,100.36,100.78; 100.78,100.98,100.33,100.76; 100.76,101.3,100.56,101.02; 101.02,101.31,100.88,101.11; 101.11,101.46,100.98,101.35; 101.35,101.69,100.67,101.12; 101.12,101.26,101,101.1; 101.1,101.55,100.67,100.95; 100.95,101.21,100.78,100.98; 100.98,101.32,100.59,101.02; 101.02,101.27,100.49,100.73; 100.73,100.83,100.14,100.56; 100.56,100.65,100.16,100.42; 100.42,101.07,100.3,100.67; 100.67,101.18,100.24,100.83; 100.83,101.15,100.26,100.63; 100.63,100.93,100.39,100.81; 100.81,100.94,100.2,100.59; 100.59,100.85,100.34,100.66; 100.66,101.11,100.04,100.44; 100.44,100.88,99.89,100.14; 100.14,100.62,99.79,100.36; 100.36,100.62,100,100.19; 100.19,100.42,99.88,100.02; 100.02,100.53,99.57,100.31; 100.31,100.96,99.99,100.53; 100.53,100.79,100.2,100.4; 100.4,100.79,100.22,100.68; 100.68,101.07,100.28,100.7; 100.7,101.02,100.33,100.81; 100.81,101.18,100.3,100.63; 100.63,101.22,100.27,100.9; 100.9,101.23,100.56,101.01; 101.01,101.48,100.75,101.29; 101.29,101.89,100.96,101.53; 101.53,101.72,100.98,101.41; 101.41,101.73,101.03,101.32; 101.32,101.41,100.84,101.12; 101.12,101.3,100.58,100.91; 100.91,101.16,100.27,100.65; 100.65,100.97,100.16,100.53; 100.53,101.6,100.21,101.39; 101.39,102.25,101.01,101.9; 101.9,103.01,101.5,102.8; 102.8,103.91,102.47,103.5; 103.5,104.63,103.07,104.19; 104.19,104.46,103.36,103.63; 103.63,103.77,102.48,102.87; 102.87,103.3,101.75,102.01; 102.01,103.13,101.66,102.8; 102.8,104.07,102.65,103.72; 103.72,104.62,103.43,104.26; 104.26,105.67,104.02,105.34; 105.34,106.17,104.97,105.85; 105.85,106.17,104.91,105.25"></svg>
+              <p>En tendencia alcista, el RSI alto confirma fuerza. Esperas el retroceso: el RSI baja a la zona de 50, rebota y compras. La tendencia te lleva al <strong>objetivo</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Comprar el cruce de las EMA en un lateral</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span></div><svg class="velas" data-alto="300" data-calentar="46" data-ritmo="260" data-medias="ema:8; ema:13" data-orden="compra:8:1:100.9" data-velas="100,100.37,99.82,99.96; 99.96,100.3,99.72,100.01; 100.01,100.5,99.66,100.35; 100.35,100.48,100,100.32; 100.32,100.45,100.09,100.33; 100.33,100.56,100.15,100.4; 100.4,100.84,99.77,100.15; 100.15,100.35,99.74,100.16; 100.16,100.42,99.93,100.26; 100.26,100.89,99.94,100.49; 100.49,100.61,99.72,100.17; 100.17,100.33,99.84,100.01; 100.01,100.38,99.48,99.68; 99.68,100.12,99.58,99.93; 99.93,100.2,99.64,100.09; 100.09,100.26,99.42,99.72; 99.72,100.32,99.47,100.11; 100.11,100.91,99.85,100.48; 100.48,100.89,100.08,100.6; 100.6,100.84,100.46,100.69; 100.69,101.11,100.04,100.42; 100.42,100.59,99.88,100.03; 100.03,100.41,99.6,100.05; 100.05,100.21,99.27,99.7; 99.7,100.11,99.15,99.45; 99.45,99.69,99.13,99.25; 99.25,99.34,98.43,98.87; 98.87,99.04,98.5,98.84; 98.84,99.02,98.41,98.79; 98.79,99.37,98.61,99.07; 99.07,99.23,98.72,99.08; 99.08,99.3,98.92,99.2; 99.2,99.48,98.8,99.2; 99.2,99.63,99.01,99.33; 99.33,99.75,99.14,99.29; 99.29,99.38,98.93,99.11; 99.11,99.76,99.01,99.51; 99.51,100.05,99.3,99.91; 99.91,100.47,99.78,100.18; 100.18,100.56,99.77,100.35; 100.35,101.19,100.02,100.75; 100.75,101.42,100.45,101.08; 101.08,101.6,100.99,101.46; 101.46,101.76,101.05,101.67; 101.67,102.77,101.23,102.43; 102.43,102.99,102.12,102.9; 102.9,103.16,102.28,102.63; 102.63,102.83,101.54,101.99; 101.99,102.1,101.53,101.81; 101.81,102.16,101.12,101.53; 101.53,101.89,100.25,100.59; 100.59,100.96,99.38,99.8; 99.8,100.89,99.47,100.68; 100.68,101.62,100.28,101.21; 101.21,102.38,100.83,102.14; 102.14,103.01,101.85,102.61; 102.61,103.13,102.39,102.82; 102.82,103.77,102.51,103.47; 103.47,103.58,102.83,103.14; 103.14,103.59,102,102.41; 102.41,102.76,101.31,101.53; 101.53,101.88,100.55,100.85; 100.85,101.09,100.28,100.67; 100.67,100.78,99.97,100.32"></svg>
+              <p>El mercado no tiene dirección, pero la EMA 8 cruza sobre la 13 y compras. En un lateral las medias se cruzan todo el tiempo: el precio vuelve a bajar y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span><span class="ley--3">EMA 100</span></div><svg class="velas" data-alto="300" data-calentar="124" data-ritmo="260" data-medias="ema:8; ema:13; ema:100" data-orden="compra:13:1:99.8:104.8" data-velas="100,100.24,99.75,99.87; 99.87,100.61,99.51,100.17; 100.17,100.44,99.64,99.98; 99.98,100.29,99.81,100.13; 100.13,100.41,99.56,99.91; 99.91,100.23,99.71,99.79; 99.79,100.43,99.38,100.12; 100.12,100.48,99.55,99.98; 99.98,100.54,99.81,100.09; 100.09,100.29,99.81,100.1; 100.1,100.54,99.88,100.1; 100.1,100.55,99.7,100.13; 100.13,100.4,99.66,99.97; 99.97,100.63,99.6,100.2; 100.2,100.39,99.59,99.98; 99.98,100.14,99.64,99.85; 99.85,100.29,99.2,99.6; 99.6,99.79,99.3,99.49; 99.49,99.79,99.07,99.46; 99.46,100.07,99.03,99.73; 99.73,100.08,99.31,99.69; 99.69,99.99,99.27,99.49; 99.49,99.73,99.11,99.37; 99.37,99.97,98.98,99.7; 99.7,99.88,99.36,99.47; 99.47,99.92,99.29,99.57; 99.57,99.8,99.4,99.52; 99.52,100.04,99.34,99.65; 99.65,99.84,99.21,99.58; 99.58,99.99,99.4,99.73; 99.73,100.17,99.5,99.76; 99.76,100.09,99.32,99.88; 99.88,100.52,99.52,100.15; 100.15,100.4,99.77,100.23; 100.23,100.53,99.65,100.04; 100.04,100.26,99.44,99.81; 99.81,100.48,99.59,100.11; 100.11,100.45,99.74,100.13; 100.13,100.58,99.56,99.98; 99.98,100.65,99.85,100.28; 100.28,100.66,99.94,100.35; 100.35,100.63,100.1,100.52; 100.52,101.18,100.1,100.78; 100.78,101.2,100.57,100.68; 100.68,100.98,100.22,100.62; 100.62,101.2,100.43,100.88; 100.88,100.98,100.27,100.69; 100.69,101.28,100.37,100.88; 100.88,101.1,100.28,100.67; 100.67,101.19,100.32,100.81; 100.81,101.27,100.61,100.96; 100.96,101.45,100.75,101.26; 101.26,101.7,100.99,101.5; 101.5,101.65,101.15,101.53; 101.53,101.74,101.24,101.38; 101.38,101.56,100.98,101.2; 101.2,101.49,100.83,101.25; 101.25,101.4,101.09,101.28; 101.28,101.47,100.91,101.06; 101.06,101.69,100.94,101.33; 101.33,101.46,101.04,101.36; 101.36,101.87,100.98,101.51; 101.51,101.8,101.18,101.38; 101.38,101.78,100.9,101.25; 101.25,101.51,100.7,100.99; 100.99,101.42,100.48,100.93; 100.93,101.35,100.69,100.82; 100.82,101.02,100.57,100.8; 100.8,100.94,100.39,100.76; 100.76,101.09,100.35,100.99; 100.99,101.55,100.68,101.25; 101.25,101.48,100.66,101.09; 101.09,101.38,100.64,101.05; 101.05,101.48,100.55,100.88; 100.88,101.46,100.62,101.01; 101.01,101.54,100.62,101.33; 101.33,101.6,100.98,101.18; 101.18,101.7,100.92,101.37; 101.37,101.5,100.89,101.28; 101.28,101.54,100.58,101.02; 101.02,101.48,100.59,101.2; 101.2,101.39,100.98,101.14; 101.14,101.41,100.61,100.97; 100.97,101.36,100.64,100.96; 100.96,101.09,100.61,100.83; 100.83,100.92,100.59,100.81; 100.81,101.24,100.6,100.81; 100.81,101.14,100.48,100.79; 100.79,101,100.45,100.87; 100.87,100.98,100.62,100.77; 100.77,101.07,100.43,100.56; 100.56,101,100.1,100.34; 100.34,100.65,99.7,100.13; 100.13,100.3,99.69,100.18; 100.18,100.27,99.82,100.12; 100.12,100.66,99.68,100.34; 100.34,100.58,99.91,100.37; 100.37,100.85,100.11,100.53; 100.53,100.99,100.36,100.84; 100.84,101.06,100.4,100.61; 100.61,100.83,99.97,100.35; 100.35,100.57,99.85,100.17; 100.17,100.26,100,100.13; 100.13,100.54,99.72,100.2; 100.2,100.57,100.11,100.38; 100.38,100.54,100.11,100.32; 100.32,100.84,100.03,100.63; 100.63,100.82,100.04,100.36; 100.36,100.96,99.99,100.59; 100.59,100.95,100.15,100.45; 100.45,100.88,100.06,100.7; 100.7,100.89,100.05,100.45; 100.45,101.01,100.14,100.76; 100.76,101.21,100.44,100.95; 100.95,101.48,100.65,101.27; 101.27,101.7,101.06,101.35; 101.35,101.65,100.94,101.19; 101.19,101.75,100.96,101.5; 101.5,101.78,101.15,101.49; 101.49,101.64,101.14,101.27; 101.27,102.07,101.16,101.69; 101.69,102.41,101.33,102.03; 102.03,102.53,101.72,102.37; 102.37,102.69,101.96,102.51; 102.51,102.79,102.39,102.63; 102.63,103.13,102.29,103.03; 103.03,103.19,102.31,102.5; 102.5,102.95,101.43,101.78; 101.78,102.13,100.95,101.24; 101.24,101.56,100.8,100.88; 100.88,101.26,100.31,100.51; 100.51,100.9,100.26,100.49; 100.49,100.91,100.35,100.43; 100.43,100.87,100.23,100.34; 100.34,101.05,100.09,100.78; 100.78,101.64,100.43,101.2; 101.2,102.21,100.78,101.77; 101.77,102.37,101.63,102.13; 102.13,103,101.79,102.87; 102.87,104.02,102.54,103.59; 103.59,104.47,103.29,104.26; 104.26,104.89,104.08,104.57; 104.57,105.43,104.42,105.09"></svg>
+              <p>El precio retrocede hasta la EMA 100 y reacciona. Compras cuando la EMA 8 vuelve a cruzar sobre la 13, con el stop bajo la zona, y llegas al <strong>objetivo</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="caso-error vidrio">
+          <h3>Comprar el cruce de las EMA contra la tendencia</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span><span class="ley--3">EMA 100</span></div><svg class="velas" data-alto="300" data-calentar="123" data-ritmo="260" data-medias="ema:8; ema:13; ema:100" data-orden="compra:10:1:93.3" data-velas="100,100.17,99.27,99.64; 99.64,99.99,98.96,99.35; 99.35,99.44,98.94,99.25; 99.25,99.77,99.08,99.36; 99.36,99.52,98.71,99.09; 99.09,99.3,98.57,98.8; 98.8,99.18,98.37,98.59; 98.59,98.9,98.43,98.75; 98.75,98.96,98.14,98.48; 98.48,98.85,98.12,98.63; 98.63,98.83,98.46,98.72; 98.72,99.04,98.19,98.45; 98.45,98.72,98.02,98.46; 98.46,98.64,98.25,98.4; 98.4,98.49,98.06,98.32; 98.32,98.83,98.06,98.64; 98.64,98.73,98.26,98.34; 98.34,98.56,97.62,97.98; 97.98,98.46,97.57,98.27; 98.27,98.57,97.95,98.18; 98.18,98.55,97.79,97.95; 97.95,98.26,97.42,97.81; 97.81,98.09,97.5,97.7; 97.7,98.11,97.41,98; 98,98.15,97.56,97.78; 97.78,98.06,97.13,97.56; 97.56,97.93,97.29,97.6; 97.6,98.01,97.4,97.61; 97.61,98.13,97.28,97.91; 97.91,98.41,97.75,98.12; 98.12,98.36,97.62,98; 98,98.17,97.44,97.78; 97.78,98.09,97.34,97.99; 97.99,98.65,97.79,98.31; 98.31,98.76,97.59,97.97; 97.97,98.21,97.79,98.11; 98.11,98.61,97.66,98.35; 98.35,98.57,98.25,98.43; 98.43,98.63,98.12,98.22; 98.22,98.64,97.94,98.4; 98.4,98.79,98.27,98.54; 98.54,98.63,97.93,98.31; 98.31,98.63,98.05,98.39; 98.39,98.65,97.84,98.17; 98.17,98.59,97.45,97.83; 97.83,98.18,97.49,97.7; 97.7,97.84,97.45,97.56; 97.56,97.96,97.37,97.47; 97.47,97.84,97.05,97.55; 97.55,97.97,97.33,97.77; 97.77,98.3,97.34,98.07; 98.07,98.72,97.68,98.38; 98.38,98.8,98.03,98.71; 98.71,99.14,98.48,98.89; 98.89,99.27,98.38,98.74; 98.74,99.15,98.14,98.49; 98.49,98.97,98.25,98.56; 98.56,98.85,98.18,98.57; 98.57,98.92,98.44,98.67; 98.67,98.97,97.96,98.36; 98.36,98.77,98,98.13; 98.13,98.63,97.97,98.4; 98.4,98.66,97.97,98.46; 98.46,98.81,98.26,98.57; 98.57,98.75,98.03,98.27; 98.27,98.6,97.97,98.18; 98.18,98.59,98.02,98.45; 98.45,98.71,98.03,98.53; 98.53,99,98.17,98.85; 98.85,98.97,98.25,98.62; 98.62,98.8,98.2,98.57; 98.57,99,98.46,98.76; 98.76,98.88,98.33,98.7; 98.7,99.17,98.44,98.88; 98.88,99.12,98.55,98.91; 98.91,99.17,98.52,98.62; 98.62,98.92,98.12,98.32; 98.32,99.03,98.04,98.64; 98.64,99,98.23,98.35; 98.35,98.69,97.81,98.12; 98.12,98.51,97.57,97.98; 97.98,98.4,97.68,98.11; 98.11,98.7,97.93,98.34; 98.34,98.62,97.93,98.3; 98.3,98.6,98,98.28; 98.28,98.86,97.84,98.46; 98.46,98.64,98.18,98.29; 98.29,98.59,98.04,98.18; 98.18,98.68,97.92,98.24; 98.24,98.59,97.85,98.31; 98.31,98.71,97.84,97.97; 97.97,98.22,97.53,97.68; 97.68,97.93,97.27,97.4; 97.4,97.95,97.19,97.54; 97.54,97.88,97.13,97.66; 97.66,98.35,97.45,97.97; 97.97,98.4,97.64,98.13; 98.13,98.28,97.81,97.94; 97.94,98.51,97.8,98.11; 98.11,98.77,97.76,98.43; 98.43,98.73,98.09,98.3; 98.3,98.7,97.57,97.94; 97.94,98.05,97.42,97.83; 97.83,98.15,97.47,97.66; 97.66,97.8,97.3,97.41; 97.41,97.79,96.68,97.08; 97.08,97.28,96.65,96.79; 96.79,97.14,96.56,97.03; 97.03,97.22,96.59,96.69; 96.69,96.94,96.31,96.75; 96.75,96.86,96.3,96.53; 96.53,96.8,96.15,96.29; 96.29,96.59,96.19,96.5; 96.5,96.63,95.9,96.34; 96.34,96.74,95.75,96.1; 96.1,96.51,95.84,96.04; 96.04,96.33,95.64,96.16; 96.16,96.46,95.74,96.16; 96.16,96.6,95.92,96.39; 96.39,96.74,95.89,96.3; 96.3,96.44,95.34,95.52; 95.52,95.6,94.58,94.87; 94.87,95.29,93.75,94.04; 94.04,94.18,93.06,93.39; 93.39,93.71,92.45,92.57; 92.57,92.99,91.19,91.51; 91.51,91.78,90.24,90.45; 90.45,91.54,90.2,91.4; 91.4,92.54,91.23,92.32; 92.32,93.7,92,93.38; 93.38,94.7,92.94,94.26; 94.26,95.32,93.92,95.07; 95.07,95.29,94.5,94.74; 94.74,95.17,94.29,94.88; 94.88,94.98,93.51,93.77; 93.77,93.97,92.49,92.86; 92.86,93.3,91.51,91.76; 91.76,91.87,90.53,90.83; 90.83,91.13,89.51,89.84; 89.84,90.21,88.69,88.94; 88.94,89.22,87.88,88.24"></svg>
+              <p>El precio está bajo la EMA 100 y viene haciendo máximos y mínimos más bajos. En un rebote, la EMA 8 cruza sobre la 13 y compras. Era solo un rebote: la caída sigue y <strong>toca tu stop</strong>.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <div class="leyenda"><span class="ley--1">EMA 8</span><span class="ley--2">EMA 13</span><span class="ley--3">EMA 100</span></div><svg class="velas" data-alto="300" data-calentar="123" data-ritmo="260" data-medias="ema:8; ema:13; ema:100" data-orden="venta:12:1:95.5:88.2" data-velas="100,100.17,99.27,99.64; 99.64,99.99,98.96,99.35; 99.35,99.44,98.94,99.25; 99.25,99.77,99.08,99.36; 99.36,99.52,98.71,99.09; 99.09,99.3,98.57,98.8; 98.8,99.18,98.37,98.59; 98.59,98.9,98.43,98.75; 98.75,98.96,98.14,98.48; 98.48,98.85,98.12,98.63; 98.63,98.83,98.46,98.72; 98.72,99.04,98.19,98.45; 98.45,98.72,98.02,98.46; 98.46,98.64,98.25,98.4; 98.4,98.49,98.06,98.32; 98.32,98.83,98.06,98.64; 98.64,98.73,98.26,98.34; 98.34,98.56,97.62,97.98; 97.98,98.46,97.57,98.27; 98.27,98.57,97.95,98.18; 98.18,98.55,97.79,97.95; 97.95,98.26,97.42,97.81; 97.81,98.09,97.5,97.7; 97.7,98.11,97.41,98; 98,98.15,97.56,97.78; 97.78,98.06,97.13,97.56; 97.56,97.93,97.29,97.6; 97.6,98.01,97.4,97.61; 97.61,98.13,97.28,97.91; 97.91,98.41,97.75,98.12; 98.12,98.36,97.62,98; 98,98.17,97.44,97.78; 97.78,98.09,97.34,97.99; 97.99,98.65,97.79,98.31; 98.31,98.76,97.59,97.97; 97.97,98.21,97.79,98.11; 98.11,98.61,97.66,98.35; 98.35,98.57,98.25,98.43; 98.43,98.63,98.12,98.22; 98.22,98.64,97.94,98.4; 98.4,98.79,98.27,98.54; 98.54,98.63,97.93,98.31; 98.31,98.63,98.05,98.39; 98.39,98.65,97.84,98.17; 98.17,98.59,97.45,97.83; 97.83,98.18,97.49,97.7; 97.7,97.84,97.45,97.56; 97.56,97.96,97.37,97.47; 97.47,97.84,97.05,97.55; 97.55,97.97,97.33,97.77; 97.77,98.3,97.34,98.07; 98.07,98.72,97.68,98.38; 98.38,98.8,98.03,98.71; 98.71,99.14,98.48,98.89; 98.89,99.27,98.38,98.74; 98.74,99.15,98.14,98.49; 98.49,98.97,98.25,98.56; 98.56,98.85,98.18,98.57; 98.57,98.92,98.44,98.67; 98.67,98.97,97.96,98.36; 98.36,98.77,98,98.13; 98.13,98.63,97.97,98.4; 98.4,98.66,97.97,98.46; 98.46,98.81,98.26,98.57; 98.57,98.75,98.03,98.27; 98.27,98.6,97.97,98.18; 98.18,98.59,98.02,98.45; 98.45,98.71,98.03,98.53; 98.53,99,98.17,98.85; 98.85,98.97,98.25,98.62; 98.62,98.8,98.2,98.57; 98.57,99,98.46,98.76; 98.76,98.88,98.33,98.7; 98.7,99.17,98.44,98.88; 98.88,99.12,98.55,98.91; 98.91,99.17,98.52,98.62; 98.62,98.92,98.12,98.32; 98.32,99.03,98.04,98.64; 98.64,99,98.23,98.35; 98.35,98.69,97.81,98.12; 98.12,98.51,97.57,97.98; 97.98,98.4,97.68,98.11; 98.11,98.7,97.93,98.34; 98.34,98.62,97.93,98.3; 98.3,98.6,98,98.28; 98.28,98.86,97.84,98.46; 98.46,98.64,98.18,98.29; 98.29,98.59,98.04,98.18; 98.18,98.68,97.92,98.24; 98.24,98.59,97.85,98.31; 98.31,98.71,97.84,97.97; 97.97,98.22,97.53,97.68; 97.68,97.93,97.27,97.4; 97.4,97.95,97.19,97.54; 97.54,97.88,97.13,97.66; 97.66,98.35,97.45,97.97; 97.97,98.4,97.64,98.13; 98.13,98.28,97.81,97.94; 97.94,98.51,97.8,98.11; 98.11,98.77,97.76,98.43; 98.43,98.73,98.09,98.3; 98.3,98.7,97.57,97.94; 97.94,98.05,97.42,97.83; 97.83,98.15,97.47,97.66; 97.66,97.8,97.3,97.41; 97.41,97.79,96.68,97.08; 97.08,97.28,96.65,96.79; 96.79,97.14,96.56,97.03; 97.03,97.22,96.59,96.69; 96.69,96.94,96.31,96.75; 96.75,96.86,96.3,96.53; 96.53,96.8,96.15,96.29; 96.29,96.59,96.19,96.5; 96.5,96.63,95.9,96.34; 96.34,96.74,95.75,96.1; 96.1,96.51,95.84,96.04; 96.04,96.33,95.64,96.16; 96.16,96.46,95.74,96.16; 96.16,96.6,95.92,96.39; 96.39,96.74,95.89,96.3; 96.3,96.44,95.34,95.52; 95.52,95.6,94.58,94.87; 94.87,95.29,93.75,94.04; 94.04,94.18,93.06,93.39; 93.39,93.71,92.45,92.57; 92.57,92.99,91.19,91.51; 91.51,91.78,90.24,90.45; 90.45,91.54,90.2,91.4; 91.4,92.54,91.23,92.32; 92.32,93.7,92,93.38; 93.38,94.7,92.94,94.26; 94.26,95.32,93.92,95.07; 95.07,95.29,94.5,94.74; 94.74,95.17,94.29,94.88; 94.88,94.98,93.51,93.77; 93.77,93.97,92.49,92.86; 92.86,93.3,91.51,91.76; 91.76,91.87,90.53,90.83; 90.83,91.13,89.51,89.84; 89.84,90.21,88.69,88.94; 88.94,89.22,87.88,88.24"></svg>
+              <p>Esperas que termine el rebote: la EMA 8 vuelve a cruzar bajo la 13, a favor de la tendencia y bajo la EMA 100, y vendes con el stop sobre el rebote. La caída te lleva al <strong>objetivo</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="resumen">Resumen</h2>
+      <ul>
+        <li>Un indicador resume precios pasados: confirma, no predice.</li>
+        <li>La EMA 8 y la 13 miden el impulso; la EMA 100 en 5 minutos es una zona de reacción. En lateral, los cruces no sirven.</li>
+        <li>El RSI sobre 70 en tendencia es fuerza, no venta. La divergencia avisa que el impulso se agota.</li>
+        <li>El ATR mide la volatilidad; el canal ATR sobre la EMA 13 marca niveles y espacio para el stop.</li>
+        <li>MACD y Bollinger repiten lo que ya dicen las EMA y el RSI.</li>
+        <li>Uno de cada familia, y el precio siempre manda.</li>
+      </ul>
+
+      <h2 id="preguntas">Preguntas frecuentes</h2>
+      <div class="preguntas">
+        <details class="vidrio"><summary>¿Qué configuración uso?</summary><p>Uso la EMA 8, la 13 y la 100; RSI de 14 con tres niveles: 70, 50 y 30; ATR de 14 para el canal sobre la EMA 13. Cambiar los números buscando la configuración perfecta es perder el tiempo: lo que importa es cómo los lees.</p></details>
+        <details class="vidrio"><summary>¿EMA o media simple?</summary><p>La EMA reacciona antes porque pesa más las velas recientes. La simple es más suave y más lenta. Para operar, prefiero la EMA; lo importante es usar siempre la misma.</p></details>
+        <details class="vidrio"><summary>¿Puedo operar solo con indicadores?</summary><p>Se puede, pero vas a llegar tarde a todo. Los indicadores funcionan mucho mejor como confirmación de una lectura de precio: zona, tendencia y vela.</p></details>
+        <details class="vidrio"><summary>¿En qué temporalidad funcionan?</summary><p>En todas, con la misma lógica. Igual que con la tendencia, mira primero la temporalidad mayor. En 5 minutos, la EMA 100 es la zona que más respeto.</p></details>
+      </div>
+      <div class="completado vidrio">
+        <svg class="insignia" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-oro)"/><path d="M21 33 L29 41 L44 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <small>NIVEL 04 COMPLETADO</small>
+          <b>Ya sabes usar los indicadores sin que te engañen.</b>
+          <span class="suave">Siguiente: <strong>Nivel 05 · Intermercado</strong> (próximamente). Suscríbete y te aviso cuando salga.</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <section class="seccion" id="suscribete">
+    <div class="contenedor">
+      <div class="suscribete vidrio">
+        <span class="sobretitulo">// Llévate esta guía</span>
+        <h2>Descarga la guía <span class="degradado">en PDF</span></h2>
+        <p>Déjame tu correo y te mando esta guía en PDF, más un aviso cada vez que publique una guía nueva.</p>
+        <form class="formulario vidrio" data-maqueta>
+          <input type="email" name="correo" placeholder="tu@correo.com" required aria-label="Tu correo">
+          <button class="boton boton--naranja" type="submit">Enviarme el PDF</button>
+        </form>
+        <p class="formulario__ok">✓ (Maqueta) Aquí se enviaría el PDF.</p>
+        <p class="formulario__nota">Tus datos no se comparten con nadie.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie__fila">
+      <span class="marca">Bravo <em>Trading</em></span>
+      <div class="pie__enlaces"><a href="../index.html#niveles">Guías</a><a href="../index.html#sobre-mi">Sobre mí</a><a href="mailto:contacto@bravotrading.cl">Contacto</a></div>
+    </div>
+    <p class="aviso vidrio"><strong>Aviso legal.</strong> El contenido de Bravo Trading es solo educativo e informativo y no constituye asesoría ni recomendación de inversión, ni una oferta para comprar o vender instrumentos financieros. Operar en los mercados implica riesgo de pérdida, incluso mayor al capital invertido en productos apalancados. Los resultados pasados no garantizan resultados futuros. Los gráficos de esta página son ilustrativos.</p>
+    <p style="margin-top:18px">© 2026 Bravo Trading</p>
+  </div>
+</footer>
+
+<script src="../assets/velas.js?v=10"></script>
+<script src="../assets/v2.js?v=10"></script>
+</body>
+</html>

@@ -6,7 +6,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] 01 Soportes y resistencias — `guias/soportes-y-resistencias.html` (revisada por Bravo, 2026-11-28)
 - [x] 02 Tendencia y estructura — `guias/tendencia-y-estructura.html` (revisada por Bravo, 2026-11-28)
 - [x] 03 Velas japonesas — `guias/velas-japonesas.html` (revisada por Bravo, 2026-11-28)
-- [ ] 04 Indicadores técnicos
+- [x] 04 Indicadores técnicos (revisada por Bravo, 2026-11-28)
 - [ ] 05 Intermercado (necesita preguntas a Bravo sobre su método)
 - [ ] 06 Gestión de riesgo (necesita preguntas a Bravo sobre su método)
 
