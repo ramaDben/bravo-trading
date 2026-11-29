@@ -129,6 +129,14 @@
 
     svg.setAttribute("viewBox", `0 0 ${ancho} ${alto + altoPanel}`);
     svg.setAttribute("role", "img");
+    if (!svg.hasAttribute("aria-label")) {
+      // texto alternativo: etiqueta del lado (si es una comparación) + pie de la figura
+      const lado = svg.closest(".lado"), fig = svg.closest("figure");
+      const tag = lado && lado.querySelector(".lado__tag, .mini__nombre");
+      const pie = fig && fig.querySelector("figcaption");
+      const partes = [tag && tag.textContent.trim(), pie && pie.textContent.trim()].filter(Boolean);
+      svg.setAttribute("aria-label", "Gráfico de velas de ejemplo" + (partes.length ? ". " + partes.join(". ") : ""));
+    }
 
     if (svg.dataset.rejilla !== "no") {
       for (let i = 1; i < 4; i++) {

@@ -3,6 +3,24 @@
 Scripts de Python que se usaron para escribir y editar las guías. Antes vivían en una carpeta
 temporal y se podían perder (issue #2).
 
+## `seo.py` (se puede volver a correr)
+
+Pone en cada página la URL canónica, la vista previa al compartir (Open Graph y Twitter) y los
+datos estructurados (JSON-LD), y escribe `sitemap.xml` y `robots.txt`. Reemplaza su propio bloque
+`<!-- seo --> … <!-- /seo -->`, así que correrlo de nuevo no duplica nada.
+
+```
+python herramientas/seo.py                                  # GitHub Pages
+python herramientas/seo.py --base https://bravotrading.me/  # cuando esté el dominio
+```
+
+Una guía nueva se agrega en `PAGINAS` con su imagen.
+
+## `compartir.html`
+
+Plantilla de las imágenes de vista previa (1200×630) en `assets/img/compartir/`. Se abre en
+el servidor local con `?n=03&t=Velas%20japonesas&s=<bajada>` y se captura la ventana a 1200×630.
+
 ## `historial/`
 
 Son **parches de una sola vez**: cada uno toma una página tal como estaba en ese momento, le
