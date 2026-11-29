@@ -16,6 +16,18 @@ python herramientas/seo.py --base https://bravotrading.me/  # cuando esté el do
 
 Una guía nueva se agrega en `PAGINAS` con su imagen.
 
+## `chequeos.py` (se puede volver a correr)
+
+Escribe los 6 chequeos en PDF, una página por guía, que recibe quien se suscribe. Quedan en
+`assets/pdf/`, que `robots.txt` excluye de los buscadores. El texto está en la lista `CHEQUEOS`:
+si cambia una guía, se ajusta ahí. Los PDF se imprimen con Chrome sin ventana, y los HTML
+intermedios quedan en `herramientas/chequeos/`, que no se sube al repo.
+
+```
+python herramientas/chequeos.py              # HTML y PDF
+python herramientas/chequeos.py --solo-html  # solo HTML, para revisarlos en el navegador
+```
+
 ## `compartir.html`
 
 Plantilla de las imágenes de vista previa (1200×630) en `assets/img/compartir/`. Se abre en

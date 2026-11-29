@@ -104,5 +104,5 @@ urls = "\n".join(f"  <url><loc>{u}</loc>{f'<lastmod>{f}</lastmod>' if f else ''}
     encoding="utf-8")
 prefijo = urlparse(BASE).path  # "/bravo-trading/" en GitHub Pages, "/" con dominio propio
 (raiz / "robots.txt").write_text(
-    f"User-agent: *\nAllow: /\nDisallow: {prefijo}herramientas/\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+    f"User-agent: *\nAllow: /\nDisallow: {prefijo}herramientas/\nDisallow: {prefijo}assets/pdf/\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
 print("sitemap.xml y robots.txt con base", BASE)
