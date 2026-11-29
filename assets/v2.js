@@ -148,13 +148,10 @@
   /* ---------- Mapa intermercado: la relación de cada par, en palabras ---------- */
   const grupo = document.getElementById("correlaciones");
   if (grupo) {
-    const pares = [
-      { x: 210, y: 170, juntos: false }, // oro-dólar
-      { x: 390, y: 170, juntos: false }, // oro-tasas
-      { x: 300, y: 245, juntos: true },  // dólar-tasas
-      { x: 390, y: 300, juntos: false }, // S&P-tasas
-      { x: 210, y: 300, juntos: false }  // S&P-dólar
-    ];
+    const pares = [...document.querySelectorAll("#mapa .linea[data-rel]")].map(l => {
+      const [x1, y1, x2, y2] = l.getAttribute("d").match(/[\d.]+/g).map(Number);
+      return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, juntos: l.dataset.rel === "juntos" };
+    });
     const NS = "http://www.w3.org/2000/svg";
     pares.forEach(p => {
       const r = document.createElementNS(NS, "rect");

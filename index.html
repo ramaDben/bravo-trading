@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/v2.css?v=10">
+  <link rel="stylesheet" href="assets/v2.css?v=11">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -53,7 +53,7 @@
       <div class="revelar">
         <span class="pildora vidrio"><span class="pildora__punto"></span>Guías gratuitas · por un trader fondeado</span>
         <h1>Lleva tu trading al <span class="degradado">siguiente nivel</span></h1>
-        <p class="hero__bajada">Aprende a leer el mercado como un todo: velas, indicadores y cómo se mueven entre sí el oro, el dólar, las tasas y los índices. Explicado por alguien que opera de verdad.</p>
+        <p class="hero__bajada">Aprende a leer el mercado como un todo: velas, indicadores y cómo se mueven entre sí las tasas, el dólar, el oro y el cobre. Explicado por alguien que opera de verdad.</p>
         <div class="hero__botones">
           <a class="boton boton--naranja" href="guias/soportes-y-resistencias.html">Empieza en el nivel 1 →</a>
           <a class="boton boton--vidrio" href="#intermercado">Ver el mapa intermercado</a>
@@ -87,36 +87,40 @@
       <div class="cabecera revelar">
         <span class="sobretitulo">// Análisis intermercado</span>
         <h2>El mercado no se mueve <span class="degradado">en una sola pantalla</span></h2>
-        <p>Antes de mirar un gráfico, miro cómo se empujan los activos entre sí. Si las tasas suben, el dólar se fortalece y el oro sufre. Esa lectura es la base de todo lo que enseño.</p>
+        <p>Antes de mirar un gráfico, sigo los datos que marcan la ruta de las tasas y miro cómo se empujan los activos entre sí. Opero oro y USDCLP, y los leo junto al cobre, la plata y el peso mexicano.</p>
       </div>
       <div class="mapa">
         <div class="mapa__lienzo vidrio revelar">
-          <svg viewBox="0 0 600 420" id="mapa" role="img" aria-label="Mapa de cómo se relacionan el oro, el dólar, las tasas y el S&P 500">
-            <path class="linea linea--neg" d="M300 95 L120 245"/>
-            <path class="linea linea--neg" d="M300 95 L480 245"/>
-            <path class="linea linea--pos" d="M120 245 L480 245"/>
-            <path class="linea linea--neg" d="M300 355 L480 245"/>
-            <path class="linea linea--neg" d="M300 355 L120 245"/>
-            <path class="linea linea--pos" d="M300 95 L300 355" style="opacity:.45"/>
+          <svg viewBox="0 0 600 420" id="mapa" role="img" aria-label="Mapa de cómo se relacionan las tasas, el dólar, el oro, la plata, el cobre, USDCLP y USDMXN">
+            <path class="linea linea--pos" data-rel="juntos" d="M300 70 L300 215"/>
+            <path class="linea linea--neg" data-rel="reves" d="M300 70 L120 140"/>
+            <path class="linea linea--neg" data-rel="reves" d="M300 215 L120 140"/>
+            <path class="linea linea--pos" data-rel="juntos" d="M120 140 L120 360"/>
+            <path class="linea linea--pos" data-rel="juntos" d="M300 215 L480 215"/>
+            <path class="linea linea--neg" data-rel="reves" d="M480 70 L480 215"/>
+            <path class="linea linea--pos" data-rel="juntos" d="M480 360 L480 215"/>
             <g id="correlaciones"></g>
-            <g class="nodo" style="color:#f5c044"><circle class="halo" cx="300" cy="95" r="46"/><circle class="cuerpo" cx="300" cy="95" r="34"/><text x="300" y="93">Oro</text><text class="sub" x="300" y="110">XAUUSD</text></g>
-            <g class="nodo" style="color:#2dd4bf"><circle class="halo" cx="120" cy="245" r="46"/><circle class="cuerpo" cx="120" cy="245" r="34"/><text x="120" y="243">Dólar</text><text class="sub" x="120" y="260">DXY</text></g>
-            <g class="nodo" style="color:#b79cff"><circle class="halo" cx="480" cy="245" r="46"/><circle class="cuerpo" cx="480" cy="245" r="34"/><text x="480" y="243">Tasas</text><text class="sub" x="480" y="260">US10Y</text></g>
-            <g class="nodo" style="color:#ff7a1a"><circle class="halo" cx="300" cy="355" r="46"/><circle class="cuerpo" cx="300" cy="355" r="34"/><text x="300" y="353">S&amp;P 500</text><text class="sub" x="300" y="370">US500</text></g>
+            <g class="nodo" style="color:#b79cff"><circle class="halo" cx="300" cy="70" r="46"/><circle class="cuerpo" cx="300" cy="70" r="34"/><text x="300" y="68">Tasas</text><text class="sub" x="300" y="85">FED</text></g>
+            <g class="nodo" style="color:#2dd4bf"><circle class="halo" cx="300" cy="215" r="46"/><circle class="cuerpo" cx="300" cy="215" r="34"/><text x="300" y="213">Dólar</text><text class="sub" x="300" y="230">DXY</text></g>
+            <g class="nodo" style="color:#f5c044"><circle class="halo" cx="120" cy="140" r="46"/><circle class="cuerpo" cx="120" cy="140" r="34"/><text x="120" y="138">Oro</text><text class="sub" x="120" y="155">XAUUSD</text></g>
+            <g class="nodo" style="color:#cbd5e1"><circle class="halo" cx="120" cy="360" r="46"/><circle class="cuerpo" cx="120" cy="360" r="34"/><text x="120" y="358">Plata</text><text class="sub" x="120" y="375">XAGUSD</text></g>
+            <g class="nodo" style="color:#ff7a1a"><circle class="halo" cx="480" cy="70" r="46"/><circle class="cuerpo" cx="480" cy="70" r="34"/><text x="480" y="68">Cobre</text><text class="sub" x="480" y="85">HG</text></g>
+            <g class="nodo" style="color:#60a5fa"><circle class="halo" cx="480" cy="215" r="46"/><circle class="cuerpo" cx="480" cy="215" r="34"/><text x="480" y="213" style="font-size:13px">USDCLP</text><text class="sub" x="480" y="230">Chile</text></g>
+            <g class="nodo" style="color:#4ade80"><circle class="halo" cx="480" cy="360" r="46"/><circle class="cuerpo" cx="480" cy="360" r="34"/><text x="480" y="358" style="font-size:13px">USDMXN</text><text class="sub" x="480" y="375">México</text></g>
           </svg>
         </div>
         <div class="mapa__lado">
           <div class="lectura vidrio revelar retraso-1">
-            <h3>Tasas ↑ → Dólar ↑</h3>
-            <p>Bonos que pagan más atraen capital hacia el dólar.</p>
+            <h3>Datos → Tasas</h3>
+            <p>La inflación y el empleo marcan la ruta de la Fed. La CME muestra qué espera el mercado.</p>
           </div>
           <div class="lectura vidrio revelar retraso-2">
-            <h3>Dólar ↑ → Oro ↓</h3>
-            <p>El oro se cotiza en dólares: si el dólar sube, el oro suele caer.</p>
+            <h3>Tasas ↑ → Dólar ↑, Oro ↓</h3>
+            <p>Con tasas altas, el dólar rinde más y el oro, que no paga intereses, pierde atractivo. La plata confirma al oro.</p>
           </div>
           <div class="lectura vidrio revelar retraso-3">
-            <h3>Tasas ↑ → Índices bajo presión</h3>
-            <p>El dinero caro castiga a la renta variable, sobre todo a la tecnología.</p>
+            <h3>Cobre ↓ → USDCLP ↑</h3>
+            <p>El cobre es la principal exportación de Chile: si cae, el peso se debilita. USDMXN confirma si el movimiento es de toda la región.</p>
           </div>
           <div class="leyenda"><span><i style="color:var(--turquesa)"></i>se mueven juntos</span><span><i style="color:var(--naranja)"></i>se mueven al revés</span><span>relaciones típicas, no reglas fijas</span></div>
         </div>
@@ -165,14 +169,14 @@
           <p>EMAs, RSI y ATR: para qué sirve cada uno, cómo combinarlos y cuándo engañan.</p>
           <div class="progreso"><div class="progreso__fila"><span>Leer guía →</span><span>3 indicadores</span></div><div class="progreso__barra"><i style="--p:100%"></i></div></div>
         </a>
-        <div class="nivel nivel--bloqueado vidrio revelar retraso-1" style="--tinte:rgba(139,92,246,.22)">
+        <a class="nivel vidrio revelar retraso-1" href="guias/intermercado.html" style="--tinte:rgba(139,92,246,.22)">
           <div class="nivel__cab">
-            <div><span class="nivel__num">NIVEL 05 · EN PREPARACIÓN</span><h3>Intermercado</h3></div>
+            <div><span class="nivel__num">NIVEL 05 · DISPONIBLE</span><h3>Intermercado</h3></div>
             <svg class="insignia" viewBox="0 0 64 64"><use href="#escudo" fill="url(#g-violeta)"/><g stroke="#fff" stroke-width="2.5" fill="#fff"><line x1="32" y1="20" x2="20" y2="38"/><line x1="32" y1="20" x2="44" y2="38"/><line x1="20" y1="38" x2="44" y2="38"/><circle cx="32" cy="20" r="4.5"/><circle cx="20" cy="38" r="4.5"/><circle cx="44" cy="38" r="4.5"/></g></svg>
           </div>
-          <p>Leer el oro, el dólar, las tasas y los índices como un solo sistema.</p>
-          <div class="progreso"><div class="progreso__fila"><span>🔒 En preparación</span><span>pronto</span></div><div class="progreso__barra"><i style="--p:5%"></i></div></div>
-        </div>
+          <p>Datos, tasas, dólar, oro y cobre: de qué lado jugar antes de mirar el gráfico.</p>
+          <div class="progreso"><div class="progreso__fila"><span>Leer guía →</span><span>6 activos</span></div><div class="progreso__barra"><i style="--p:100%"></i></div></div>
+        </a>
         <div class="nivel nivel--bloqueado vidrio revelar retraso-2" style="--tinte:rgba(255,122,26,.2)">
           <div class="nivel__cab">
             <div><span class="nivel__num">NIVEL 06 · EN PREPARACIÓN</span><h3>Gestión de riesgo</h3></div>
@@ -233,6 +237,6 @@
   </div>
 </footer>
 
-<script src="assets/v2.js?v=10"></script>
+<script src="assets/v2.js?v=11"></script>
 </body>
 </html>

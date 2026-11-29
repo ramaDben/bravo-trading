@@ -7,7 +7,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] 02 Tendencia y estructura — `guias/tendencia-y-estructura.html` (revisada por Bravo, 2026-11-28)
 - [x] 03 Velas japonesas — `guias/velas-japonesas.html` (revisada por Bravo, 2026-11-28)
 - [x] 04 Indicadores técnicos (revisada por Bravo, 2026-11-28)
-- [ ] 05 Intermercado (necesita preguntas a Bravo sobre su método)
+- [x] 05 Intermercado (revisada por Bravo, 2026-11-29)
 - [ ] 06 Gestión de riesgo (necesita preguntas a Bravo sobre su método)
 
 ## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
