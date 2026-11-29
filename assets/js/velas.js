@@ -444,8 +444,8 @@
   }));
   marcar();
 
-  // Formularios de la maqueta v1 (la v2 los maneja en v2.js).
-  if (!document.querySelector('script[src*="v2.js"]')) {
+  // Formularios de la maqueta v1 (la v2 los maneja en sitio.js).
+  if (!document.querySelector('script[src*="sitio.js"]')) {
     document.querySelectorAll("form[data-maqueta]").forEach(f => {
       f.addEventListener("submit", e => {
         e.preventDefault();

@@ -28,4 +28,4 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [ ] SEO: sitemap, Google Search Console, vista previa al compartir (Open Graph)
 
 ## Orden del proyecto
-- [ ] Estructurar los directorios: separar `assets/` en `css/`, `js/` e `img/`; renombrar `v2.css` y `v2.js` con nombres que no dependan de la versión; traer al repo los scripts que generan las guías (hoy viven fuera, en una carpeta temporal) en `herramientas/`; agregar un `README.md` (pedido de Kenno, 2026-11-28)
+- [x] Estructurar los directorios: separar `assets/` en `css/`, `js/` e `img/`; renombrar `v2.css` y `v2.js` con nombres que no dependan de la versión; traer al repo los scripts que generan las guías (hoy viven fuera, en una carpeta temporal) en `herramientas/`; agregar un `README.md` (pedido de Kenno, 2026-11-28) — hecho en el PR de la rama `ordenar-estructura` (2026-11-29)
