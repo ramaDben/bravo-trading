@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/sitio.css?v=22">
+  <link rel="stylesheet" href="../assets/css/sitio.css?v=23">
   <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -259,15 +259,16 @@
   <section class="seccion" id="suscribete">
     <div class="contenedor">
       <div class="suscribete vidrio">
-        <span class="sobretitulo">// Llévate esta guía</span>
-        <h2>Descarga la guía <span class="degradado">en PDF</span></h2>
-        <p>Déjame tu correo y te mando esta guía en PDF, más un aviso cada vez que publique una guía nueva.</p>
-        <form class="formulario vidrio" data-maqueta novalidate>
+        <span class="sobretitulo">// Llévate el chequeo</span>
+        <h2>El chequeo <span class="degradado">en PDF</span></h2>
+        <p>Déjame tu correo y te mando la hoja de chequeo de esta guía, y la de las otras cinco: lo que reviso antes de operar, para imprimir y tener junto al gráfico.</p>
+        <form class="formulario vidrio" data-suscripcion novalidate>
           <input type="email" name="correo" placeholder="tu@correo.com" required aria-label="Tu correo" autocomplete="email" pattern="[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[A-Za-z]{2,}">
-          <button class="boton boton--naranja" type="submit">Enviarme el PDF</button>
+          <input class="trampa" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="boton boton--naranja" type="submit">Enviarme los chequeos</button>
         </form>
         <p class="formulario__error" role="alert" hidden>Revisa tu correo: debe verse como nombre@dominio.cl</p>
-        <p class="formulario__ok">✓ (Maqueta) Aquí se enviaría el PDF.</p>
+        <p class="formulario__ok" role="status">✓ Listo. Revisa tu correo en unos minutos (si no aparece, mira en spam o promociones).</p>
         <p class="formulario__nota">Tus datos no se comparten con nadie.</p>
       </div>
     </div>
@@ -285,7 +286,7 @@
   </div>
 </footer>
 
-<script src="../assets/js/velas.js?v=22"></script>
-<script src="../assets/js/sitio.js?v=22"></script>
+<script src="../assets/js/velas.js?v=23"></script>
+<script src="../assets/js/sitio.js?v=23"></script>
 </body>
 </html>

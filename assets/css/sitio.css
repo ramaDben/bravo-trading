@@ -216,7 +216,16 @@ a.nivel:hover { transform: translateY(-4px); border-color: rgba(255,122,26,.5); 
 p.formulario__ok { color: var(--alza); font-weight: 600; margin-top: 14px; display: none; }
 p.formulario__error { color: var(--baja, #ff5c5c); font-weight: 600; margin-top: 14px; }
 .formulario--error { box-shadow: 0 0 0 2px var(--baja, #ff5c5c); }
+.formulario { position: relative; }
+.formulario .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.formulario button:disabled { opacity: .7; cursor: wait; }
 .formulario__nota { font-size: .8rem; color: var(--tenue); margin-top: 14px; }
+/* en celular el botón va debajo, para que el correo se lea completo */
+@media (max-width: 520px) {
+  .formulario { flex-direction: column; border-radius: 22px; }
+  .formulario input { padding: 12px 16px; text-align: center; }
+  .formulario .boton { justify-content: center; }
+}
 
 /* Pie */
 .pie { padding: 40px 0 36px; color: var(--suave); font-size: .88rem; }

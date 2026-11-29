@@ -301,25 +301,50 @@
     pintarRuta();
   }
 
-  /* ---------- Formularios de la maqueta ---------- */
-  document.querySelectorAll("form[data-maqueta]").forEach(f => {
+  /* ---------- Suscripción (formulario de Brevo «Suscripción web bravotrading.me») ---------- */
+  // Brevo guarda el correo en la lista «Suscriptores web» y envía la plantilla «Bienvenida: chequeos».
+  const BREVO = "https://4ea468fe.sibforms.com/serve/MUIFAAH1qEbFEi8oTJTfW4pAkVt5Vh9N4GeDWdqZTLIAZNhng8K-9x1QhLqYTdUtId8kM369PjcvRr4vmZ9R93wh3sLuL03IAVOfUicoI_AkiFFdjg0iK7K4bswo8LHPXU4hi6K_8K_qVhRqb0Q-r9XnKmcLSvFqhUBO_oocl5SAE3QrVtaEPvWodAlu_rQ-jcIQA9JACcoUxxX4Ew==";
+  const AVISO_CORREO = "Revisa tu correo: debe verse como nombre@dominio.cl";
+  const AVISO_FALLA = "No pude registrarte. Intenta de nuevo en un rato o escríbeme a contacto@bravotrading.me";
+  // nombre@dominio.ext: sin espacios, una sola @ y una extensión de 2 letras o más
+  const correoValido = v => /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[a-z]{2,}$/i.test(v.trim());
+
+  async function enviarSuscripcion(correo, trampa) {
+    const datos = new FormData();
+    datos.append("EMAIL", correo);
+    datos.append("email_address_check", trampa);  // campo trampa: una persona lo deja vacío
+    datos.append("locale", "es");
+    const r = await fetch(BREVO + "?isAjax=1", { method: "POST", body: datos });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.success !== false;
+  }
+
+  document.querySelectorAll("form[data-suscripcion]").forEach(f => {
     const campo = f.querySelector('input[type="email"]');
+    const trampa = f.querySelector('input[name="email_address_check"]');
+    const boton = f.querySelector('button[type="submit"]');
     const ok = f.parentElement.querySelector(".formulario__ok");
     const error = f.parentElement.querySelector(".formulario__error");
-    // nombre@dominio.ext: sin espacios, una sola @ y una extensión de 2 letras o más
-    const valido = v => /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[a-z]{2,}$/i.test(v.trim());
-    const marcar = mal => {
+    const avisar = texto => {
+      const mal = Boolean(texto);
       campo.setAttribute("aria-invalid", mal ? "true" : "false");
       f.classList.toggle("formulario--error", mal);
-      if (error) error.hidden = !mal;
+      if (error) { error.hidden = !mal; if (mal) error.textContent = texto; }
     };
-    campo.addEventListener("input", () => { if (f.classList.contains("formulario--error") && valido(campo.value)) marcar(false); });
-    f.addEventListener("submit", e => {
+    campo.addEventListener("input", () => { if (f.classList.contains("formulario--error") && correoValido(campo.value)) avisar(""); });
+    f.addEventListener("submit", async e => {
       e.preventDefault();
-      const mal = !valido(campo.value);
-      marcar(mal);
-      if (ok) ok.style.display = mal ? "none" : "block";
-      if (mal) campo.focus();
+      if (ok) ok.style.display = "none";
+      if (!correoValido(campo.value)) { avisar(AVISO_CORREO); campo.focus(); return; }
+      avisar("");
+      const texto = boton.textContent;
+      boton.disabled = true; boton.textContent = "Enviando…";
+      let bien = false;
+      try { bien = await enviarSuscripcion(campo.value.trim(), trampa ? trampa.value : ""); } catch { bien = false; }
+      boton.disabled = false; boton.textContent = texto;
+      if (!bien) { avisar(AVISO_FALLA); return; }
+      f.reset();
+      if (ok) ok.style.display = "block";
     });
   });
 })();
