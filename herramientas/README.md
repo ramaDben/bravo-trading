@@ -18,7 +18,8 @@ Una guía nueva se agrega en `PAGINAS` con su imagen.
 
 ## `chequeos.py` (se puede volver a correr)
 
-Escribe los 6 chequeos en PDF, una página por guía, que recibe quien se suscribe. Quedan en
+Escribe los 6 chequeos en PDF, una página por guía, que recibe quien se suscribe. Las casillas y
+los campos de «Mi operación» se pueden llenar en pantalla (pypdf los agrega sobre lo que imprime Chrome). Quedan en
 `assets/pdf/`, que `robots.txt` excluye de los buscadores. El texto está en la lista `CHEQUEOS`:
 si cambia una guía, se ajusta ahí. Los PDF se imprimen con Chrome sin ventana, y los HTML
 intermedios quedan en `herramientas/chequeos/`, que no se sube al repo.

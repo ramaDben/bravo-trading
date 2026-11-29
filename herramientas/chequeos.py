@@ -5,10 +5,14 @@ Uso:
     python herramientas/chequeos.py --solo-html
 
 El texto sale de las guías de guias/*.html; si cambia una guía, se ajusta aquí y se vuelve a correr.
-Los PDF se imprimen con Chrome sin ventana (--headless --print-to-pdf).
+Los PDF se imprimen con Chrome sin ventana (--headless --print-to-pdf). Después se les agregan
+casillas y campos rellenables (pypdf) en las posiciones que Chrome midió en el mismo HTML
+(--dump-dom), para que se puedan marcar en pantalla, sin imprimir.
 """
 import argparse
 import html
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -231,7 +235,7 @@ h2 { font-family: Archivo, Inter, sans-serif; font-size: 11pt; font-weight: 700;
   padding: 1.2mm 2.5mm; background: #fff1e6; border-left: 3px solid #ff7a1a; border-radius: 0 4px 4px 0; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { position: relative; padding-left: 6.5mm; margin: 0 0 1.6mm; }
-li::before { content: ""; position: absolute; left: 0.5mm; top: .45mm; width: 3.6mm; height: 3.6mm;
+.casilla { position: absolute; left: 0.5mm; top: .45mm; width: 3.6mm; height: 3.6mm;
   border: 1.4px solid #3a414d; border-radius: 1mm; background: #fff; }
 table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
 td { padding: 1.2mm 2.5mm; border-bottom: 1px solid #e6e8ec; }
@@ -240,7 +244,8 @@ td + td { color: #5a6270; text-align: right; }
   padding: 3mm 4.5mm 2mm; margin-top: 1mm; min-height: 30mm; }
 .notas h2 { background: none; border: 0; padding: 0; margin: 0 0 1mm; }
 .campos { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; align-content: space-evenly; }
-.campo { border-bottom: 1px solid #c9ced6; padding: 3.2mm 0 1mm; color: #7b8392; font-size: 8.6pt; }
+.campo { border-bottom: 1px solid #c9ced6; padding: 3.2mm 0 1mm; color: #7b8392; font-size: 8.6pt;
+  white-space: nowrap; }
 .regla { margin: 3.5mm 0 0; padding: 3.5mm 4.5mm; border-radius: 6px; background: #14171f; color: #f3f4f6;
   font-size: 10.6pt; font-weight: 500; }
 .regla b { color: #ffb36b; font-family: "JetBrains Mono", monospace; font-size: 8.5pt; letter-spacing: .06em;
@@ -254,13 +259,29 @@ FUENTES = ('<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wg
            '&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">')
 
 
-CAMPOS = "".join(f'<div class="campo">{t}</div>' for t in (
+CAMPOS = "".join(f'<div class="campo"><span>{t}</span></div>' for t in (
     "Activo y temporalidad", "Fecha", "Dirección (compra / venta)", "Zona de entrada",
     "Stop", "Objetivo", "Riesgo (% y dinero)", "Lote"))
 
+# Mide en el navegador dónde quedaron las casillas y los campos (en fracciones de la hoja) y lo deja
+# en #medidas, que se lee con --dump-dom. En el PDF impreso no se ve.
+MEDIR = """<script>
+document.fonts.ready.then(() => {
+  const h = document.querySelector(".hoja").getBoundingClientRect();
+  const fr = (r, x0 = r.left, x1 = r.right) => [(x0 - h.left) / h.width, (r.top - h.top) / h.height,
+    (x1 - h.left) / h.width, (r.bottom - h.top) / h.height];
+  const casillas = [...document.querySelectorAll(".casilla")].map(e => fr(e.getBoundingClientRect()));
+  const campos = [...document.querySelectorAll(".campo")].map(e => {
+    const r = e.getBoundingClientRect(), t = e.firstElementChild.getBoundingClientRect();
+    return fr(r, t.right + 4, r.right);
+  });
+  document.getElementById("medidas").textContent = "@@" + JSON.stringify({casillas, campos}) + "@@";
+});
+</script>"""
+
 
 def bloque_html(titulo, items):
-    lis = "".join(f"<li>{html.escape(i)}</li>" for i in items)
+    lis = "".join(f'<li><span class="casilla"></span>{html.escape(i)}</li>' for i in items)
     return f'<section class="bloque"><h2>{html.escape(titulo)}</h2><ul>{lis}</ul></section>'
 
 
@@ -282,13 +303,13 @@ def pagina(c):
     <span class="etiqueta">Nivel {c['nivel']} · Chequeo</span></header>
   <h1>{html.escape(c['titulo'])}</h1>
   <p class="pregunta">{html.escape(c['pregunta'])}</p>
-  <p class="uso">Imprímelo o déjalo junto al gráfico. Repásalo antes de cada operación: si una casilla queda vacía, piénsalo dos veces.</p>
+  <p class="uso">Márcalo en pantalla (las casillas y los campos se pueden llenar) o imprímelo. Repásalo antes de cada operación: si una casilla queda vacía, piénsalo dos veces.</p>
   <div class="bloques">{''.join(partes)}</div>
   <section class="notas"><h2>Mi operación</h2><div class="campos">{CAMPOS}</div></section>
   <p class="regla"><b>Para recordar</b>{html.escape(c['regla'])}</p>
   <footer class="pie"><span>Contenido solo educativo: no es asesoría ni recomendación de inversión.
     Operar implica riesgo de pérdida.</span><span>Guía completa, gratis: <a href="https://{enlace}">{enlace}</a></span></footer>
-</main></body></html>
+</main><pre id="medidas" hidden></pre>{MEDIR}</body></html>
 """
 
 
@@ -298,6 +319,73 @@ def buscar_chrome():
         if Path(ruta).exists():
             return ruta
     return shutil.which("chrome") or shutil.which("google-chrome") or shutil.which("chromium")
+
+
+def medir(chrome, fuente):
+    """Posiciones de casillas y campos, en fracciones de la hoja (x0, y0, x1, y1 desde arriba a la izquierda)."""
+    r = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--window-size=794,1123",
+                        "--virtual-time-budget=8000", "--dump-dom", fuente.as_uri()],
+                       check=True, capture_output=True, text=True, encoding="utf-8")
+    m = re.search(r"@@(.*?)@@", r.stdout, re.S)
+    if not m:
+        sys.exit(f"Chrome no midió {fuente.name}.")
+    return json.loads(html.unescape(m.group(1)))
+
+
+def apariencia(w, h, marcada):
+    """Dibujo de la casilla: vacía (el cuadro ya está impreso en la hoja) o con un visto naranjo."""
+    from pypdf.generic import ArrayObject, DecodedStreamObject, FloatObject, NameObject
+    ap = DecodedStreamObject()
+    ap.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
+               NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0), FloatObject(w), FloatObject(h)])})
+    if marcada:
+        ap.set_data((f"q 1 0.416 0 RG 1.6 w 1 J 1 j {w*.2:.2f} {h*.52:.2f} m {w*.42:.2f} {h*.28:.2f} l "
+                     f"{w*.82:.2f} {h*.78:.2f} l S Q").encode())
+    return ap
+
+
+def rellenable(pdf, medidas):
+    """Agrega al PDF las casillas (botones de marcar) y los campos de texto en las posiciones medidas."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import (ArrayObject, BooleanObject, DictionaryObject, FloatObject, NameObject,
+                               NumberObject, TextStringObject)
+    escritor = PdfWriter(clone_from=PdfReader(pdf))
+    hoja = escritor.pages[0]
+    W, H = float(hoja.mediabox.width), float(hoja.mediabox.height)
+
+    def rect(f):
+        return ArrayObject([FloatObject(round(v, 2)) for v in (f[0] * W, H - f[3] * H, f[2] * W, H - f[1] * H)])
+
+    def widget(nombre, f, **extra):
+        d = DictionaryObject({
+            NameObject("/Type"): NameObject("/Annot"), NameObject("/Subtype"): NameObject("/Widget"),
+            NameObject("/T"): TextStringObject(nombre), NameObject("/Rect"): rect(f),
+            NameObject("/F"): NumberObject(4), NameObject("/P"): hoja.indirect_reference})
+        d.update({NameObject(f"/{k}"): v for k, v in extra.items()})
+        return escritor._add_object(d)
+
+    campos = ArrayObject()
+    for n, f in enumerate(medidas["casillas"], 1):
+        w, h = (f[2] - f[0]) * W, (f[3] - f[1]) * H
+        campos.append(widget(
+            f"casilla{n:02d}", f, FT=NameObject("/Btn"), V=NameObject("/Off"), AS=NameObject("/Off"),
+            AP=DictionaryObject({NameObject("/N"): DictionaryObject({
+                NameObject("/Si"): escritor._add_object(apariencia(w, h, True)),
+                NameObject("/Off"): escritor._add_object(apariencia(w, h, False))})})))
+    for n, f in enumerate(medidas["campos"], 1):
+        campos.append(widget(f"campo{n}", f, FT=NameObject("/Tx"), V=TextStringObject(""),
+                             DA=TextStringObject("/Helv 9 Tf 0.106 0.122 0.153 rg")))
+    hoja[NameObject("/Annots")] = ArrayObject(campos)
+    helv = escritor._add_object(DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"), NameObject("/Encoding"): NameObject("/WinAnsiEncoding")}))
+    escritor._root_object[NameObject("/AcroForm")] = DictionaryObject({
+        NameObject("/Fields"): campos, NameObject("/NeedAppearances"): BooleanObject(True),
+        NameObject("/DA"): TextStringObject("/Helv 9 Tf 0 g"),
+        NameObject("/DR"): DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/Helv"): helv})})})
+    with open(pdf, "wb") as salida:
+        escritor.write(salida)
+    return len(medidas["casillas"]), len(medidas["campos"])
 
 
 def main():
@@ -318,7 +406,8 @@ def main():
             subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                             "--virtual-time-budget=8000", f"--print-to-pdf={pdf}", fuente.as_uri()],
                            check=True, capture_output=True)
-            print(pdf.relative_to(RAIZ))
+            casillas, campos = rellenable(pdf, medir(chrome, fuente))
+            print(f"{pdf.relative_to(RAIZ)}: {casillas} casillas y {campos} campos")
 
 
 if __name__ == "__main__":
