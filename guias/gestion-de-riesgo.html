@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestión de riesgo: guía completa — Bravo Trading</title>
+  <meta name="description" content="Aprende a gestionar el riesgo: cuánto arriesgar por operación, dónde poner el stop, cómo calcular el lote según los ticks del stop y qué relación riesgo/beneficio buscar. Con simulador de lote.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/v2.css?v=12">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="lectura-barra" aria-hidden="true"><i id="lectura"></i></div>
+
+<!-- Piezas gráficas reutilizables: escudo de insignia y sus degradados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-naranja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="g-violeta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="g-turquesa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff0de"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+    <linearGradient id="g-oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a0b"/></linearGradient>
+    <symbol id="escudo" viewBox="0 0 64 64">
+      <path d="M32 3 L57 12 V31 C57 47 46 57 32 61 C18 57 7 47 7 31 V12 Z"/>
+      <path d="M32 9 L51 16 V31 C51 43 43 51 32 55 C21 51 13 43 13 31 V16 Z" fill="rgba(0,0,0,.28)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="contenedor">
+    <div class="nav__barra vidrio">
+      <a class="marca" href="../index.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g fill="#fff" stroke="#fff" stroke-width="2.5"><line x1="24" y1="20" x2="24" y2="44"/><rect x="20.5" y="27" width="7" height="11" rx="1.5" stroke="none"/><line x1="40" y1="16" x2="40" y2="38"/><rect x="36.5" y="20" width="7" height="12" rx="1.5" stroke="none"/></g></svg>
+        Bravo <em>Trading</em>
+      </a>
+      <nav class="nav__enlaces">
+        <a href="../index.html#intermercado">Intermercado</a>
+        <a href="../index.html#niveles">Guías</a>
+        <a href="../index.html#sobre-mi">Sobre mí</a>
+        <a class="boton boton--naranja" href="#suscribete">Suscríbete gratis</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="guia-cab">
+    <div class="contenedor">
+      <p class="miga"><a href="../index.html">Inicio</a> / <a href="../index.html#niveles">Guías</a> / Gestión de riesgo</p>
+      <div class="guia-cab__fila">
+        <svg class="insignia insignia--grande" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-naranja)"/><g stroke="#fff" stroke-width="3" fill="none"><circle cx="32" cy="31" r="12"/><circle cx="32" cy="31" r="5"/><line x1="32" y1="14" x2="32" y2="20"/><line x1="32" y1="42" x2="32" y2="48"/></g></svg>
+        <div>
+          <span class="sobretitulo">// Nivel 06 · Avanzado</span>
+          <h1>Gestión de riesgo: <span class="degradado">lo que te mantiene en el juego</span></h1>
+        </div>
+      </div>
+      <p class="hero__bajada">Cuánto arriesgar, dónde va el stop, cómo sale el lote y qué relación riesgo/beneficio buscar. El último nivel, y el que separa al que dura del que quema la cuenta.</p>
+      <div class="guia-meta"><span class="vidrio">11 min de lectura</span><span class="vidrio">Simulador de lote</span><span class="vidrio">Gratis</span></div>
+    </div>
+  </section>
+
+  <div class="contenedor guia">
+    <aside class="indice vidrio">
+      <strong>En esta guía</strong>
+      <ol>
+        <li><a href="#por-que">Por qué el riesgo va primero</a></li>
+        <li><a href="#cuanto">Cuánto arriesgo</a></li>
+        <li><a href="#stop">El stop</a></li>
+        <li><a href="#lote">El lote</a></li>
+        <li><a href="#beneficio">Riesgo/beneficio</a></li>
+        <li><a href="#limites">Límites diarios</a></li>
+        <li><a href="#errores">Errores comunes</a></li>
+        <li><a href="#resumen">Resumen</a></li>
+        <li><a href="#preguntas">Preguntas frecuentes</a></li>
+      </ol>
+    </aside>
+
+    <article class="articulo">
+      <h2 id="por-que">Por qué el riesgo va primero</h2>
+      <p>Puedes leer bien la zona, la tendencia, la vela y el intermercado, y aun así quemar la cuenta. Lo que te mantiene en el juego no es acertar: es <strong>cuánto pierdes cuando te equivocas</strong>. Y te vas a equivocar seguido, porque nadie acierta siempre.</p>
+      <p>Las pérdidas grandes pesan más de lo que parece, porque recuperarlas cuesta mucho más:</p>
+      <div class="tabla vidrio">
+        <table>
+          <thead><tr><th>Si pierdes</th><th>Para volver a cero necesitas ganar</th></tr></thead>
+          <tbody>
+            <tr><td>10 %</td><td>11 %</td></tr>
+            <tr><td>20 %</td><td>25 %</td></tr>
+            <tr><td>50 %</td><td>100 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="clave vidrio">
+        <p><strong>Idea clave:</strong> antes de entrar ya sabes cuánto puedes perder, en dinero. Esa cifra no la decide el mercado; la decides tú.</p>
+      </div>
+
+      <h2 id="cuanto">Cuánto arriesgo por operación</h2>
+      <p>Arriesgo entre un <strong>0,5 % y un 2 % del capital</strong> por operación, según la <strong>calidad</strong> de la operación. La calidad la dan las guías anteriores: cuántas cosas juegan a favor.</p>
+      <ul>
+        <li><strong>Hacia el 0,5 %:</strong> la idea es buena, pero falta algo. Por ejemplo, la zona y la vela están, pero el intermercado no acompaña del todo.</li>
+        <li><strong>Hacia el 2 %:</strong> está todo alineado. Zona clara, tendencia a favor, vela de confirmación, indicadores de acuerdo y los activos moviéndose juntos.</li>
+      </ul>
+      <p>Nunca más del 2 %. Con un 2 % por operación, diez pérdidas seguidas (pasa) te dejan con más del 80 % de la cuenta. Con un 10 %, te dejan con un tercio.</p>
+
+      <h2 id="stop">El stop lo pone la estructura</h2>
+      <p>El stop va donde tu idea <strong>deja de valer</strong>, no a una distancia que te acomode. En una compra, bajo el último mínimo más alto o bajo la zona de soporte; en una venta, sobre el último máximo más bajo o sobre la resistencia. Es la estructura del nivel 02.</p>
+      <figure class="figura vidrio">
+        <svg class="velas velas--ancho" data-alto="260" data-ritmo="260" data-marcas="3:l:Mín:neutra; 14:l:Mín ↑:alza" data-orden="compra:15:1:101.5:104.6" data-velas="100,100.33,99.47,99.85; 99.85,100.17,99.7,99.85; 99.85,100.17,99.42,99.64; 99.64,100.89,99.41,100.54; 100.54,101.45,100.14,101.08; 101.08,102.15,100.73,101.81; 101.81,103.11,101.54,102.76; 102.76,103.54,102.37,103.4; 103.4,104.61,103.32,104.38; 104.38,104.6,103.81,104.02; 104.02,104.17,103.16,103.55; 103.55,103.67,102.76,103.13; 103.13,103.38,102.54,102.68; 102.68,102.87,101.87,102.1; 102.1,102.61,101.77,102.49; 102.49,102.82,102.1,102.54; 102.54,103.77,102.2,103.43; 103.43,104.64,103.05,104.24; 104.24,104.84,103.99,104.55; 104.55,105.26,104.21,105.01; 105.01,105.97,104.66,105.6; 105.6,106.73,105.51,106.38; 106.38,107.01,106.28,106.79"></svg>
+        <figcaption>Compra en el retroceso, con el stop bajo el mínimo más alto. Si el precio rompe ese mínimo, la tendencia ya no es la que pensabas y la operación se cierra.</figcaption>
+      </figure>
+
+      <h2 id="lote">El lote sale de la calculadora</h2>
+      <p>Con el riesgo en dinero y el stop definidos, el tamaño de la posición ya no es una opinión: es una cuenta.</p>
+      <div class="formula vidrio"><b>Lote</b> = riesgo en dinero ÷ (ticks del stop × valor del tick por lote)</div>
+      <p>Eso es lo que yo llamo <strong>diluir el apalancamiento según los ticks que arriesgo</strong>. Si el stop queda lejos, el lote baja; si queda cerca, sube. La pérdida máxima es siempre la misma.</p>
+      <p>Uso una calculadora que programé en MQL5 y corre dentro de MetaTrader 5. Este simulador hace la misma cuenta con un ejemplo en el oro: mueve el stop y mira cómo cambia el lote mientras el riesgo queda igual.</p>
+      <div class="calc vidrio" data-calculadora data-capital="10000" data-valor="1">
+        <h3>Ejemplo: cómo cambia el lote con el stop</h3>
+        <p class="calc__sub">Oro (XAUUSD) con el contrato estándar de 100 onzas: un tick es 0,01 USD de movimiento y vale 1 USD por lote. Cuenta de 10.000 USD.</p>
+        <div class="calc__campos">
+          <label>Riesgo por operación: <b data-ver="pct">1 %</b><input name="pct" type="range" min="0.5" max="2" step="0.25" value="1"></label>
+          <label>Stop: <b data-ver="stop">500 ticks (5 USD)</b><input name="ticks" type="range" min="100" max="1500" step="50" value="500"></label>
+        </div>
+        <div class="calc__resultado">
+          <div><small>Arriesgas</small><b data-ver="riesgo">100 USD</b></div>
+          <div><small>Lote</small><b data-ver="lote">0,20</b></div>
+        </div>
+        <p class="calc__cuenta" data-ver="cuenta">100 USD ÷ (500 ticks × 1 USD) = 0,20 lotes</p>
+        <p class="calc__aviso"><strong>Es un ejemplo para entender la idea, no una herramienta para operar.</strong> Para operar, usa la calculadora de tu plataforma o de tu broker con los datos reales de tu cuenta: el valor del tick cambia según el activo, el broker y la moneda de la cuenta.</p>
+      </div>
+
+      <h2 id="beneficio">Riesgo/beneficio: por encima de 1,5</h2>
+      <p>La <strong>relación riesgo/beneficio</strong> compara lo que puedes ganar con lo que arriesgas. Busco operaciones con una relación <strong>de 1,5 o más</strong>: si arriesgo 100, el objetivo está a 150 o más. Si el siguiente nivel está más cerca que eso, no tomo la operación.</p>
+      <p>La relación decide qué tan seguido necesitas acertar para no perder plata:</p>
+      <div class="tabla vidrio">
+        <table>
+          <thead><tr><th>Relación</th><th>Aciertos mínimos para no perder</th></tr></thead>
+          <tbody>
+            <tr><td>1 a 1</td><td>50 %</td></tr>
+            <tr><td>1 a 1,5</td><td>40 %</td></tr>
+            <tr><td>1 a 2</td><td>33 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="figura vidrio">
+        <svg class="velas velas--ancho" data-alto="250" data-ritmo="260" data-zonas="100.1:100.8:Soporte:sop" data-orden="compra:13:1:100:102.4" data-velas="100,100.09,99.78,99.97; 99.97,100.15,99.45,99.84; 99.84,100.21,99.58,100.09; 100.09,101.06,99.81,100.68; 100.68,101.41,100.47,101.03; 101.03,102,100.83,101.78; 101.78,102.33,101.59,102.13; 102.13,102.65,101.73,102.55; 102.55,102.86,101.5,101.79; 101.79,102.04,101.23,101.37; 101.37,101.52,100.69,101.08; 101.08,101.42,100.42,100.64; 100.64,100.96,100.14,100.53; 100.53,100.88,100.33,100.78; 100.78,101.76,100.59,101.56; 101.56,102.26,101.38,102; 102,102.54,101.64,102.42; 102.42,103.29,102.08,103.07; 103.07,104.03,102.89,103.9; 103.9,104.94,103.81,104.7; 104.7,105.69,104.57,105.48"></svg>
+        <figcaption>El stop está bajo el soporte y el objetivo, a dos veces esa distancia. Con relaciones así, puedes equivocarte más de la mitad de las veces y aun así ganar.</figcaption>
+      </figure>
+
+      <h2 id="limites">Límites diarios: como en una cuenta de fondeo</h2>
+      <p>Opero con los <strong>mismos límites de las cuentas de fondeo</strong>, también en mi capital: una pérdida máxima diaria y una pérdida máxima total. Si llego al límite del día, dejo de operar hasta el día siguiente.</p>
+      <p>En la mayoría de las empresas de fondeo esos límites rondan el 5 % diario y el 10 % total, pero cambian según la empresa y el programa: revisa los de tu cuenta. El límite diario existe para cortar los días malos antes de que se vuelvan semanas malas.</p>
+
+      <h2 id="errores">Errores comunes</h2>
+      <p>Este es el error más típico y el que más cuentas destruye. A la izquierda el error y a la derecha cómo hacerlo bien.</p>
+      <div class="casos">
+        <div class="caso-error vidrio">
+          <h3>Elegir el lote primero y poner el stop «donde alcance»</h3>
+          <div class="comparar">
+            <div class="lado lado--mal">
+              <span class="lado__tag">✕ Así no</span>
+              <svg class="velas" data-alto="367" data-ritmo="260" data-zonas="100.2:100.9:Soporte:sop" data-orden="compra:8:1:100.4:102.5" data-velas="100.2,101.71,99.91,101.19; 101.19,101.95,100.87,101.76; 101.76,103.16,101.45,102.74; 102.74,104.1,102.64,103.53; 103.53,103.78,102.81,103.16; 103.16,103.26,101.95,102.27; 102.27,102.65,101.57,101.81; 101.81,102.41,100.96,101.22; 101.22,101.49,100.29,100.68; 100.68,100.9,100.18,100.51; 100.51,100.96,100.4,100.79; 100.79,101.23,100.26,100.49; 100.49,101.39,100.27,101.22; 101.22,102.23,101.07,101.93; 101.93,103,101.48,102.56; 102.56,103.93,102.46,103.35; 103.35,104.26,102.92,104.02"></svg>
+              <p>Quieres operar un lote grande, así que el stop tiene que ir cerca para no pasarte del riesgo. Queda dentro del soporte, en pleno ruido: una mecha normal lo toca y <strong>pierdes</strong>, aunque el precio después sube.</p>
+            </div>
+            <div class="lado lado--bien">
+              <span class="lado__tag">✓ Así sí</span>
+              <svg class="velas" data-alto="367" data-ritmo="260" data-zonas="100.2:100.9:Soporte:sop" data-orden="compra:8:1:99.8:102.5" data-velas="100.2,101.71,99.91,101.19; 101.19,101.95,100.87,101.76; 101.76,103.16,101.45,102.74; 102.74,104.1,102.64,103.53; 103.53,103.78,102.81,103.16; 103.16,103.26,101.95,102.27; 102.27,102.65,101.57,101.81; 101.81,102.41,100.96,101.22; 101.22,101.49,100.29,100.68; 100.68,100.9,100.18,100.51; 100.51,100.96,100.4,100.79; 100.79,101.23,100.26,100.49; 100.49,101.39,100.27,101.22; 101.22,102.23,101.07,101.93; 101.93,103,101.48,102.56; 102.56,103.93,102.46,103.35; 103.35,104.26,102.92,104.02"></svg>
+              <p>Primero el stop, donde dice la estructura: bajo el soporte. Después la calculadora te da el lote, más chico, para que la pérdida máxima sea la misma. El ruido no te saca y llegas al <strong>objetivo</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="resumen">Resumen</h2>
+      <ul>
+        <li>El riesgo se define antes de entrar, en dinero.</li>
+        <li>Entre 0,5 % y 2 % del capital por operación, según la calidad. Nunca más.</li>
+        <li>El stop lo pone la estructura, no tu bolsillo.</li>
+        <li>El lote sale de la calculadora: riesgo ÷ (ticks × valor del tick).</li>
+        <li>Relación riesgo/beneficio de 1,5 o más.</li>
+        <li>Límites diarios y totales, como en una cuenta de fondeo.</li>
+      </ul>
+
+      <h2 id="preguntas">Preguntas frecuentes</h2>
+      <div class="preguntas">
+        <details class="vidrio"><summary>¿Puedo mover el stop si el precio se acerca?</summary><p>Alejarlo, nunca: eso es aumentar el riesgo que ya decidiste. Acercarlo a favor, cuando la estructura nueva lo justifica, sí.</p></details>
+        <details class="vidrio"><summary>¿Y si el lote que me da la calculadora es muy chico?</summary><p>Entonces el stop está muy lejos para tu capital. Opera el lote chico, busca una entrada mejor con un stop más corto, o deja pasar la operación. Lo que no se hace es subir el lote.</p></details>
+        <details class="vidrio"><summary>¿Qué es un tick?</summary><p>El movimiento mínimo del precio. En el oro suele ser 0,01 USD; en las divisas, el último decimal de la cotización. Cada broker indica cuánto vale un tick por lote en cada activo.</p></details>
+        <details class="vidrio"><summary>¿Siempre arriesgo el mismo porcentaje?</summary><p>No. Entre 0,5 % y 2 %, según cuántas cosas juegan a favor. Lo que no cambia es que el porcentaje se decide antes de entrar.</p></details>
+      </div>
+      <div class="completado vidrio">
+        <svg class="insignia" viewBox="0 0 64 64" aria-hidden="true"><use href="#escudo" fill="url(#g-oro)"/><path d="M21 33 L29 41 L44 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <small>RUTA COMPLETA · 6 DE 6</small>
+          <b>Completaste la ruta: zonas, tendencia, velas, indicadores, intermercado y riesgo.</b>
+          <span class="suave">Vuelve al <a href="../index.html#niveles"><strong>mapa de niveles</strong></a> cuando quieras repasar. Suscríbete y te aviso cuando haya material nuevo.</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <section class="seccion" id="suscribete">
+    <div class="contenedor">
+      <div class="suscribete vidrio">
+        <span class="sobretitulo">// Llévate esta guía</span>
+        <h2>Descarga la guía <span class="degradado">en PDF</span></h2>
+        <p>Déjame tu correo y te mando esta guía en PDF, más un aviso cada vez que publique una guía nueva.</p>
+        <form class="formulario vidrio" data-maqueta>
+          <input type="email" name="correo" placeholder="tu@correo.com" required aria-label="Tu correo">
+          <button class="boton boton--naranja" type="submit">Enviarme el PDF</button>
+        </form>
+        <p class="formulario__ok">✓ (Maqueta) Aquí se enviaría el PDF.</p>
+        <p class="formulario__nota">Tus datos no se comparten con nadie.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie__fila">
+      <span class="marca">Bravo <em>Trading</em></span>
+      <div class="pie__enlaces"><a href="../index.html#niveles">Guías</a><a href="../index.html#sobre-mi">Sobre mí</a><a href="mailto:contacto@bravotrading.cl">Contacto</a></div>
+    </div>
+    <p class="aviso vidrio"><strong>Aviso legal.</strong> El contenido de Bravo Trading es solo educativo e informativo y no constituye asesoría ni recomendación de inversión, ni una oferta para comprar o vender instrumentos financieros. Operar en los mercados implica riesgo de pérdida, incluso mayor al capital invertido en productos apalancados. Los resultados pasados no garantizan resultados futuros. Los gráficos de esta página son ilustrativos.</p>
+    <p style="margin-top:18px">© 2026 Bravo Trading</p>
+  </div>
+</footer>
+
+<script src="../assets/velas.js?v=12"></script>
+<script src="../assets/v2.js?v=12"></script>
+</body>
+</html>

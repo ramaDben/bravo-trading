@@ -166,6 +166,25 @@
     });
   }
 
+  /* ---------- Calculadora de lote (guía 06) ---------- */
+  document.querySelectorAll("[data-calculadora]").forEach(c => {
+    const num = n => parseFloat(c.querySelector(`[name="${n}"]`).value) || 0;
+    const ver = (n, x) => { c.querySelector(`[data-ver="${n}"]`).textContent = x; };
+    const es = (x, dec) => x.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const capital = +c.dataset.capital, valor = +c.dataset.valor;
+    const calcular = () => {
+      const pct = num("pct"), ticks = num("ticks"), riesgo = capital * pct / 100;
+      const lote = Math.floor(riesgo / (ticks * valor) * 100) / 100;
+      ver("pct", es(pct, 2).replace(/,?0+$/, "") + " %");
+      ver("stop", es(ticks, 0) + " ticks (" + es(ticks * 0.01, 1).replace(/,0$/, "") + " USD)");
+      ver("riesgo", es(riesgo, 0) + " USD");
+      ver("lote", es(lote, 2));
+      ver("cuenta", `${es(riesgo, 0)} USD ÷ (${es(ticks, 0)} ticks × ${es(valor, 0)} USD) = ${es(lote, 2)} lotes`);
+    };
+    c.addEventListener("input", calcular);
+    calcular();
+  });
+
   /* ---------- Aparición al hacer scroll ---------- */
   const obs = "IntersectionObserver" in window ? new IntersectionObserver(entradas => {
     entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });

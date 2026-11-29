@@ -8,7 +8,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] 03 Velas japonesas — `guias/velas-japonesas.html` (revisada por Bravo, 2026-11-28)
 - [x] 04 Indicadores técnicos (revisada por Bravo, 2026-11-28)
 - [x] 05 Intermercado (revisada por Bravo, 2026-11-29)
-- [ ] 06 Gestión de riesgo (necesita preguntas a Bravo sobre su método)
+- [x] 06 Gestión de riesgo (revisada por Bravo, 2026-11-29)
 
 ## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
 - [ ] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage)
