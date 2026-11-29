@@ -186,7 +186,9 @@ a.nivel:hover { transform: translateY(-4px); border-color: rgba(255,122,26,.5); 
 .suscribete p { color: var(--suave); max-width: 34em; margin: 14px auto 0; }
 .formulario { display: flex; gap: 10px; max-width: 520px; margin: 30px auto 0; padding: 6px; border-radius: 999px; }
 .formulario input { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--texto); font: inherit; padding: 0 16px; outline: none; }
-.formulario__ok { color: var(--alza); font-weight: 600; margin-top: 14px; display: none; }
+p.formulario__ok { color: var(--alza); font-weight: 600; margin-top: 14px; display: none; }
+p.formulario__error { color: var(--baja, #ff5c5c); font-weight: 600; margin-top: 14px; }
+.formulario--error { box-shadow: 0 0 0 2px var(--baja, #ff5c5c); }
 .formulario__nota { font-size: .8rem; color: var(--tenue); margin-top: 14px; }
 
 /* Pie */

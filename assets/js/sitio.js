@@ -213,10 +213,23 @@
 
   /* ---------- Formularios de la maqueta ---------- */
   document.querySelectorAll("form[data-maqueta]").forEach(f => {
+    const campo = f.querySelector('input[type="email"]');
+    const ok = f.parentElement.querySelector(".formulario__ok");
+    const error = f.parentElement.querySelector(".formulario__error");
+    // nombre@dominio.ext: sin espacios, una sola @ y una extensión de 2 letras o más
+    const valido = v => /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[a-z]{2,}$/i.test(v.trim());
+    const marcar = mal => {
+      campo.setAttribute("aria-invalid", mal ? "true" : "false");
+      f.classList.toggle("formulario--error", mal);
+      if (error) error.hidden = !mal;
+    };
+    campo.addEventListener("input", () => { if (f.classList.contains("formulario--error") && valido(campo.value)) marcar(false); });
     f.addEventListener("submit", e => {
       e.preventDefault();
-      const ok = f.parentElement.querySelector(".formulario__ok");
-      if (ok) ok.style.display = "block";
+      const mal = !valido(campo.value);
+      marcar(mal);
+      if (ok) ok.style.display = mal ? "none" : "block";
+      if (mal) campo.focus();
     });
   });
 })();
