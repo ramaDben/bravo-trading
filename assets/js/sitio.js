@@ -234,24 +234,30 @@
       ][fallas];
     };
 
-    const calcularLote = () => {
-      if (!loteCalc) return;
-      const num = n => parseFloat(String(loteCalc.querySelector(`[name="${n}"]`).value).replace(",", ".")) || 0;
-      const ver = (n, x) => { loteCalc.querySelector(`[data-ver="${n}"]`).textContent = x; };
-      const capital = num("capital"), ticks = num("ticks"), valor = num("valor");
-      try { localStorage.setItem("bt-lote", JSON.stringify({ capital, valor })); } catch (e) {}
-      if (riesgoPct === null) {
-        ver("pct", caja.dataset.veredicto === "no" ? "no operar" : "responde el chequeo");
-        ver("riesgo", "—"); ver("lote", "—");
-        ver("cuenta", "riesgo ÷ (ticks × valor del tick) = lote");
-        return;
-      }
+    const num = n => parseFloat(String(loteCalc.querySelector(`[name="${n}"]`).value).replace(",", ".")) || 0;
+    const ver = (n, x) => { loteCalc.querySelector(`[data-ver="${n}"]`).textContent = x; };
+
+    const loteVacio = () => {
+      ver("pct", caja.dataset.veredicto === "no" ? "no operar" : "responde el chequeo");
+      ver("riesgo", "—"); ver("lote", "—");
+      ver("cuenta", "riesgo ÷ (ticks × valor del tick) = lote");
+    };
+
+    const loteCalculado = (capital, ticks, valor) => {
       const riesgo = capital * riesgoPct / 100;
       const lote = ticks && valor ? Math.floor(riesgo / (ticks * valor) * 100) / 100 : 0;
       ver("pct", es(riesgoPct, riesgoPct % 1 ? 1 : 0) + " %");
       ver("riesgo", es(riesgo, riesgo % 1 ? 2 : 0));
       ver("lote", es(lote, 2));
       ver("cuenta", `${es(riesgo, 2)} ÷ (${es(ticks, 0)} × ${es(valor, 2)}) = ${es(lote, 2)} lotes`);
+    };
+
+    const calcularLote = () => {
+      if (!loteCalc) return;
+      const capital = num("capital"), ticks = num("ticks"), valor = num("valor");
+      try { localStorage.setItem("bt-lote", JSON.stringify({ capital, valor })); } catch (e) {}
+      if (riesgoPct === null) loteVacio();
+      else loteCalculado(capital, ticks, valor);
     };
 
     const actualizar = () => {
