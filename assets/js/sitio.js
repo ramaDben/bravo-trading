@@ -210,6 +210,73 @@
     calcular();
   });
 
+  /* ---------- Antes de operar: 7 preguntas y lote ---------- */
+  // 7 en sí → 2 %; falla 1 de las preguntas 1-5 → 1 %; fallan 2 → 0,5 %; 3 o más, o la 6 o la 7 → no operar.
+  const chequeo = document.querySelector("[data-chequeo]");
+  const loteCalc = document.querySelector("[data-lote]");
+  if (chequeo) {
+    const caja = chequeo.querySelector("[data-veredicto]");
+    const titulo = caja.querySelector("[data-veredicto-titulo]");
+    const detalle = caja.querySelector("[data-veredicto-detalle]");
+    const es = (x, dec) => x.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    let riesgoPct = null;
+
+    const decidir = respuestas => {
+      const faltan = respuestas.filter(r => !r).length;
+      if (respuestas[5] === "no" || respuestas[6] === "no") return ["no", "No operes", "Sin stop, sin lote o sin un objetivo que valga la pena, no hay operación."];
+      const fallas = respuestas.slice(0, 5).filter(r => r === "no").length;
+      if (fallas >= 3) return ["no", "No operes", `Fallan ${fallas} de las 5 primeras: la idea no tiene suficiente a favor. Espera la siguiente.`];
+      if (faltan) return ["pendiente", `Te ${faltan === 1 ? "falta 1 pregunta" : `faltan ${faltan} preguntas`}`, "Las 6 y 7 son obligatorias: sin stop ni objetivo, no hay operación."];
+      return [
+        ["2", "Opera con hasta 2 %", "Todo alineado. Aun así, nunca más del 2 %."],
+        ["1", "Opera con 1 %", "Falta una cosa a favor: riesgo a la mitad."],
+        ["0.5", "Opera con 0,5 %", "Faltan dos cosas a favor: la idea vale, pero con poca fuerza."],
+      ][fallas];
+    };
+
+    const calcularLote = () => {
+      if (!loteCalc) return;
+      const num = n => parseFloat(String(loteCalc.querySelector(`[name="${n}"]`).value).replace(",", ".")) || 0;
+      const ver = (n, x) => { loteCalc.querySelector(`[data-ver="${n}"]`).textContent = x; };
+      const capital = num("capital"), ticks = num("ticks"), valor = num("valor");
+      try { localStorage.setItem("bt-lote", JSON.stringify({ capital, valor })); } catch (e) {}
+      if (riesgoPct === null) {
+        ver("pct", caja.dataset.veredicto === "no" ? "no operes" : "responde el chequeo");
+        ver("riesgo", "—"); ver("lote", "—");
+        ver("cuenta", "riesgo ÷ (ticks × valor del tick) = lote");
+        return;
+      }
+      const riesgo = capital * riesgoPct / 100;
+      const lote = ticks && valor ? Math.floor(riesgo / (ticks * valor) * 100) / 100 : 0;
+      ver("pct", es(riesgoPct, riesgoPct % 1 ? 1 : 0) + " %");
+      ver("riesgo", es(riesgo, riesgo % 1 ? 2 : 0));
+      ver("lote", es(lote, 2));
+      ver("cuenta", `${es(riesgo, 2)} ÷ (${es(ticks, 0)} × ${es(valor, 2)}) = ${es(lote, 2)} lotes`);
+    };
+
+    const actualizar = () => {
+      const respuestas = [1, 2, 3, 4, 5, 6, 7].map(n => (chequeo.querySelector(`[name="p${n}"]:checked`) || {}).value);
+      const [estado, t, d] = decidir(respuestas);
+      caja.dataset.veredicto = estado;
+      titulo.textContent = t;
+      detalle.textContent = d;
+      riesgoPct = estado === "no" || estado === "pendiente" ? null : parseFloat(estado);
+      calcularLote();
+    };
+
+    if (loteCalc) {
+      try {
+        const g = JSON.parse(localStorage.getItem("bt-lote") || "null");
+        if (g && g.capital) loteCalc.querySelector('[name="capital"]').value = g.capital;
+        if (g && g.valor) loteCalc.querySelector('[name="valor"]').value = g.valor;
+      } catch (e) {}
+      loteCalc.addEventListener("input", calcularLote);
+    }
+    chequeo.addEventListener("change", actualizar);
+    chequeo.addEventListener("reset", () => setTimeout(actualizar));
+    actualizar();
+  }
+
   /* ---------- Aparición al hacer scroll ---------- */
   const obs = "IntersectionObserver" in window ? new IntersectionObserver(entradas => {
     entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });

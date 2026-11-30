@@ -16,23 +16,22 @@ python herramientas/seo.py --base https://bravotrading.me/  # cuando esté el do
 
 Una guía nueva se agrega en `PAGINAS` con su imagen.
 
-## `chequeos.py` (se puede volver a correr)
+## `tarjeta.py` (se puede volver a correr)
 
-Escribe los 6 chequeos en PDF, una página por guía, que recibe quien se suscribe. Las casillas y
-los campos de «Mi operación» se pueden llenar en pantalla (pypdf los agrega sobre lo que imprime Chrome). Quedan en
-`assets/pdf/`, que `robots.txt` excluye de los buscadores. El texto está en la lista `CHEQUEOS`:
-si cambia una guía, se ajusta ahí. Los PDF se imprimen con Chrome sin ventana, y los HTML
-intermedios quedan en `herramientas/chequeos/`, que no se sube al repo.
+Escribe la tarjeta «Antes de operar» en PDF (`assets/pdf/tarjeta-antes-de-operar.pdf`), la que recibe
+quien se suscribe: las 7 preguntas y los escalones de riesgo (2 %, 1 %, 0,5 % o no operar). Son las
+mismas de `antes-de-operar.html`; si cambian ahí, se ajustan en `PREGUNTAS` y `ESCALONES`. El PDF se
+imprime con Chrome sin ventana y el HTML intermedio queda en `herramientas/tarjeta/`, que no se sube.
 
 ```
-python herramientas/chequeos.py              # HTML y PDF
-python herramientas/chequeos.py --solo-html  # solo HTML, para revisarlos en el navegador
+python herramientas/tarjeta.py              # HTML y PDF
+python herramientas/tarjeta.py --solo-html  # solo HTML, para revisarlo en el navegador
 ```
 
 ## `compartir.html`
 
 Plantilla de las imágenes de vista previa (1200×630) en `assets/img/compartir/`. Se abre en
-el servidor local con `?n=03&t=Velas%20japonesas&s=<bajada>` y se captura la ventana a 1200×630.
+el servidor local con `?n=03&t=Velas%20japonesas&s=<bajada>` (o `e=<etiqueta>` en vez de `n` para una página que no es guía) y se captura la ventana a 1200×630.
 
 ## `historial/`
 

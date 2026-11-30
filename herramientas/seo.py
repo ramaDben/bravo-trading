@@ -21,6 +21,7 @@ SITIO = "Bravo Trading"
 # ruta → imagen de vista previa (assets/img/compartir/, se generan con compartir.html)
 PAGINAS = {
     "index.html": "portada",
+    "antes-de-operar.html": "antes-de-operar",
     "guias/soportes-y-resistencias.html": "soportes-y-resistencias",
     "guias/tendencia-y-estructura.html": "tendencia-y-estructura",
     "guias/velas-japonesas.html": "velas-japonesas",

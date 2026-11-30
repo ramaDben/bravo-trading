@@ -13,7 +13,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 ## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
 - [x] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage) — hecho en la rama `progreso-guias` (2026-11-29)
 - [ ] Quitar los candados cuando estén las 6 guías
-- [x] Un PDF o lista de chequeo por guía como opción para dejar el correo: 6 chequeos de una página en `assets/pdf/` con `herramientas/chequeos.py`; llegan por correo al suscribirse (2026-11-29). Falta que Bravo revise el texto de las casillas
+- [x] ~~Un PDF de chequeo por guía~~ reemplazado (2026-11-29, decisión de Bravo: 75 casillas eran demasiada carga) por la página `antes-de-operar.html`: 7 preguntas que dan el riesgo (2 %, 1 %, 0,5 % o no operar) y calculan el lote, abierta y sin correo. Quien se suscribe recibe la tarjeta imprimible `assets/pdf/tarjeta-antes-de-operar.pdf` (`herramientas/tarjeta.py`). La guía 06 pasó a los tres escalones de riesgo
 
 ## Datos de Bravo
 - [ ] Foto vertical para «Sobre mí»
@@ -30,6 +30,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] Ordenar `assets/js/velas.js` y `assets/js/sitio.js` según CodeScene (rama `ordenar-js`, 2026-11-29): funciones partidas sin cambiar lo que se ve; verificado con huellas del DOM y del lienzo cuadro a cuadro en las 7 páginas
 - [x] SEO: sitemap, robots.txt, URL canónica, vista previa al compartir (Open Graph) y datos estructurados — rama `seo` (2026-11-29); Lighthouse SEO 100
 - [x] Google Search Console: propiedad de dominio `bravotrading.me` verificada por DNS y sitemap enviado (7 páginas) (2026-11-29)
+- [ ] Bravo revisa las 7 preguntas de «Antes de operar» (son la base de la tarjeta)
 - [ ] Google Analytics con aviso de cookies
 - [ ] Borrar la clave API temporal de Brevo «configuracion-inicial (borrar)» (vence sola el 2026-12-06) y activar la verificación en dos pasos de Brevo
 - [ ] Etiquetas de los gráficos de velas en celular: el texto dentro del SVG (precios de orden, «Stop loss tocado», Máx/Mín) se escala con el gráfico y en pantallas de ~390 px queda en 5-6 px; agrandarlo en `velas.js` según el ancho real
