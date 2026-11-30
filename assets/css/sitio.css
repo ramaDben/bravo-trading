@@ -290,7 +290,7 @@ svg.velas { width: 100%; height: auto; max-height: 190px; display: block; }
 .velas .zona--sop { fill: rgba(45,212,191,.14); stroke: rgba(45,212,191,.5); stroke-dasharray: 5 5; }
 .velas .zona--res { fill: rgba(255,122,26,.14); stroke: rgba(255,122,26,.5); stroke-dasharray: 5 5; }
 .velas .zona--rol { fill: rgba(139,92,246,.16); stroke: rgba(167,139,250,.6); stroke-dasharray: 5 5; }
-.velas .zona__texto { font: 600 10px "JetBrains Mono", monospace; letter-spacing: .04em; }
+.velas .zona__texto { font: 600 calc(10px * var(--t, 1)) "JetBrains Mono", monospace; letter-spacing: .04em; }
 .velas .zona__fondo { fill: rgba(8,10,16,.88); }
 .zona__texto--sop { fill: #5eead4; } .zona__texto--res { fill: #ffb36b; } .zona__texto--rol { fill: #c4b5fd; }
 svg.velas--ancho { max-height: 240px; }
@@ -328,12 +328,12 @@ svg.velas--ancho { max-height: 240px; }
 .lado--bien .lado__tag { color: var(--alza); background: rgba(34,197,94,.14); }
 /* Estructura: marcas de máximos/mínimos y líneas de tendencia */
 .velas .marca, .directriz { transition: opacity .35s; }
-.velas .marca { font: 700 10px var(--mono); paint-order: stroke; stroke: #0b0d12; stroke-width: 3px; }
+.velas .marca { font: 700 calc(10px * var(--t, 1)) var(--mono); paint-order: stroke; stroke: #0b0d12; stroke-width: calc(3px * var(--t, 1)); }
 .velas .marca--alza { fill: #4ade80; } .velas .marca--baja { fill: #fb7185; } .velas .marca--neutra { fill: #cbd5e1; }
 .directriz line { stroke-width: 1.8; stroke-linecap: round; }
 .directriz--alza line { stroke: var(--alza); } .directriz--baja line { stroke: var(--baja); }
 .directriz--mal line { stroke: #f59e0b; stroke-dasharray: 5 4; }
-.directriz__texto { font: 700 10px var(--mono); paint-order: stroke; stroke: #0b0d12; stroke-width: 3px; }
+.directriz__texto { font: 700 calc(10px * var(--t, 1)) var(--mono); paint-order: stroke; stroke: #0b0d12; stroke-width: calc(3px * var(--t, 1)); }
 .directriz--alza .directriz__texto { fill: #4ade80; } .directriz--baja .directriz__texto { fill: #fb7185; }
 .directriz--mal .directriz__texto { fill: #fbbf24; }
 /* Orden simulada dentro de un gráfico: entrada, stop loss y objetivo */
@@ -346,7 +346,7 @@ svg.velas--ancho { max-height: 240px; }
 .orden__fondo--entrada { stroke: rgba(229,231,235,.5); }
 .orden__fondo--sl { stroke: rgba(244,63,94,.6); }
 .orden__fondo--tp { stroke: rgba(34,197,94,.6); }
-.orden__texto { font: 700 9.5px var(--mono); }
+.orden__texto { font: 700 calc(9.5px * var(--t, 1)) var(--mono); }
 .orden__texto--entrada { fill: #e5e7eb; }
 .orden__texto--sl { fill: #fb7185; }
 .orden__texto--tp { fill: #4ade80; }
@@ -418,7 +418,7 @@ svg.velas--panel { max-height: 400px; }
 .velas .ind-canal { stroke: #fbbf24; stroke-width: 1.9; stroke-dasharray: 7 4; }
 .velas .ind-banda { stroke: #93c5fd; stroke-width: 1.8; }
 .velas .ind-banda--media { stroke-dasharray: 5 4; opacity: .75; }
-.velas .ind-nombre { font: 700 10px var(--mono); paint-order: stroke; stroke: #06070b; stroke-width: 3px; stroke-linejoin: round; transition: opacity .3s; }
+.velas .ind-nombre { font: 700 calc(10px * var(--t, 1)) var(--mono); paint-order: stroke; stroke: #06070b; stroke-width: calc(3px * var(--t, 1)); stroke-linejoin: round; transition: opacity .3s; }
 .velas .ind-nombre--1 { fill: var(--naranja); } .velas .ind-nombre--2 { fill: var(--turquesa); }
 .velas .ind-nombre--3 { fill: #b9a6ff; } .velas .ind-nombre--canal { fill: #fbbf24; }
 .velas .panel-borde { stroke: rgba(255,255,255,.22); }
@@ -428,9 +428,9 @@ svg.velas--panel { max-height: 400px; }
 .velas .panel-nivel--res { stroke: rgba(251,113,133,.85); }
 .velas .panel-nivel--medio { stroke: rgba(255,255,255,.4); }
 .velas .panel-nivel--sop { stroke: rgba(74,222,128,.85); }
-.velas .panel-titulo { font: 700 11px var(--mono); fill: #e2e8f0; letter-spacing: .04em; }
+.velas .panel-titulo { font: 700 calc(11px * var(--t, 1)) var(--mono); fill: #e2e8f0; letter-spacing: .04em; }
 .velas .panel-titulo--rsi { fill: #b9a6ff; }
-.velas .panel-texto { font: 700 10px var(--mono); fill: #cbd5e1; paint-order: stroke; stroke: #06070b; stroke-width: 3px; }
+.velas .panel-texto { font: 700 calc(10px * var(--t, 1)) var(--mono); fill: #cbd5e1; paint-order: stroke; stroke: #06070b; stroke-width: calc(3px * var(--t, 1)); }
 .velas .panel-texto--res { fill: #fb7185; } .velas .panel-texto--sop { fill: #4ade80; }
 .velas .ind-rsi { stroke: #b9a6ff; }
 .velas .ind-macd { stroke: var(--turquesa); stroke-width: 2; }
@@ -448,8 +448,7 @@ svg.velas--panel { max-height: 400px; }
 .lado--par { background: rgba(255,255,255,.03); border-color: var(--vidrio-borde); }
 .lado--par .lado__tag { color: var(--texto); background: rgba(255,255,255,.08); }
 .lado--par p { font-size: .9rem; margin: 8px 0 0; }
-/* comparación entre activos: el par se ve entero; en celular, uno sobre otro con la misma escala de tiempo (velas.js: G.compacto) */
-.velas.velas--compacto .marca { font-size: 24px; stroke-width: 7px; }
+/* comparaciones: en celular, más juntas (velas.js las dibuja enteras y agranda su texto con --t) */
 @media (max-width: 760px) {
   .comparar:has(> .lado--par) { gap: 8px; }
   .lado--par { padding: 8px 10px 10px; }
@@ -549,3 +548,14 @@ svg.velas--panel { max-height: 400px; }
 
 /* celulares muy angostos: el logo y el botón no se tocan */
 @media (max-width: 340px) { .marca { font-size: .92rem; gap: 6px; } }
+/* flechas en el texto: verde si sube, rojo si baja (como en los gráficos) */
+.flecha { font-weight: 800; }
+.flecha--sube { color: #4ade80; } .flecha--baja { color: #fb7185; }
+@media (max-width: 760px) {
+  /* anatomía de la vela: rótulos legibles (~9 px); se salen un poco hacia el margen de la figura */
+  .anatomia { font-size: 20px !important; overflow: visible; }
+  /* toques cómodos en el pie y en la miga (área de ~40 px de alto sin cambiar el aspecto) */
+  .pie__enlaces a, .pie__cookies { display: inline-block; padding: 9px 0; }
+  .pie__enlaces { row-gap: 0; }
+  .miga a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+}

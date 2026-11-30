@@ -6,9 +6,10 @@
   const NS = "http://www.w3.org/2000/svg";
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const T_CONTEXTO = 420, T_PATRON = 1800, PAUSA = 3200;
-  // Las comparaciones entre activos (.lado--par) se ven siempre enteras, sin deslizarse: en celular quedan
-  // una sobre otra con la misma escala de tiempo, para comparar sus máximos. Como el dibujo se achica, el texto crece.
-  const TEXTO_COMPACTO = 2.4;
+  // Los gráficos de una comparación (.lado: «Así no / Así sí», oro / plata) se ven siempre enteros, sin
+  // deslizarse, para poder compararlos de un vistazo. Como el dibujo se achica, sus textos crecen en proporción
+  // (G.texto) hasta leerse a ~9 px en pantalla.
+  const TEXTO_PANTALLA = 0.9, TEXTO_MAX = 3.2;
 
   function el(tag, attrs) {
     const n = document.createElementNS(NS, tag);
@@ -120,7 +121,7 @@
       altoPanel: cfg.panel ? Number(ds.panelAlto || 100) : 0,
       resalte: Number(ds.resalte || 0),
       alto: Number(ds.alto || 170),
-      compacto: !!svg.closest(".lado--par"),
+      compacto: !!svg.closest(".lado"),
       paso: Number(ds.paso || 34),
       orden: leerOrden(ds.orden),
       // marcas sobre máximos o mínimos: data-marcas="vela:h|l:Texto:alza|baja|neutra; ..."
@@ -134,6 +135,18 @@
 
   // --- medidas: ancho, márgenes y escala de precios ---
   // espacio a la derecha: etiquetas de la orden, nombres de las medias o números del panel
+  // escala del texto: cuánto se achica el dibujo de un gráfico compacto al caber en su caja (ancho y alto máximo)
+  function escalaTexto(G, base, extra) {
+    const caja = G.svg.parentElement.clientWidth;
+    if (!G.compacto || !caja) return 1;
+    const maxAlto = parseFloat(getComputedStyle(G.svg).maxHeight) || Infinity;
+    let k = 1;
+    for (let vuelta = 0; vuelta < 2; vuelta++) {
+      const esc = Math.min(caja / (base + extra * k), maxAlto / (G.alto + G.altoPanel));
+      k = Math.min(TEXTO_MAX, Math.max(1, TEXTO_PANTALLA / esc));
+    }
+    return k;
+  }
   function anchoExtra(G) {
     if (G.orden) return 80;
     if (G.conNombres) return 62;
@@ -145,11 +158,13 @@
     G.anchoVela = G.paso * 0.62;
     // nombre de cada media al final de su línea (si hay orden, sus etiquetas ocupan ese lado y basta la leyenda)
     G.conNombres = !conOrden && (G.cfg.medias.length > 0 || !!G.cfg.canal);
-    G.extra = anchoExtra(G);
-    G.texto = G.compacto ? TEXTO_COMPACTO : 1;  // escala de los textos dentro del dibujo
-    G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 * G.texto : 0);  // espacio arriba (resultado, marcas)
+    const base = G.margen * 2 + G.paso * G.velas.length;
+    G.texto = escalaTexto(G, base, anchoExtra(G));  // escala de los textos dentro del dibujo
+    G.svg.style.setProperty("--t", G.texto.toFixed(2));
+    G.extra = anchoExtra(G) * G.texto;
+    G.sup = ((conOrden ? 24 : 0) + (conMarcas ? 12 : 0)) * G.texto;  // espacio arriba (resultado, marcas)
     G.inf = conMarcas ? 12 * G.texto : 0;
-    G.ancho = G.margen * 2 + G.paso * G.velas.length + G.extra;
+    G.ancho = base + G.extra;
   }
   function escalar(G) {
     espacios(G);
@@ -240,19 +255,19 @@
     const { svg, alto, ancho, extra, margen } = G, rsiPanel = G.cfg.panel.tipo === "rsi";
     const top = alto + 6, bot = alto + G.altoPanel - 6;
     svg.appendChild(el("line", { x1: 0, x2: ancho, y1: alto, y2: alto, class: "panel-borde" }));
-    const titulo = el("text", { x: margen, y: top + 11, class: "panel-titulo" });
+    const k = G.texto, titulo = el("text", { x: margen, y: top + 11 * k, class: "panel-titulo" });
     const { lo, hi, nombre } = escalaPanel(G);
     titulo.textContent = nombre;
-    const yP = G.yP = v => top + 16 + (hi - v) / (hi - lo) * (bot - top - 16);
+    const yP = G.yP = v => top + 16 * k + (hi - v) / (hi - lo) * (bot - top - 16 * k);
     const nivel = (v, cls, txt) => {
       svg.appendChild(el("line", { x1: 0, x2: ancho - extra, y1: yP(v), y2: yP(v), class: "panel-nivel panel-nivel--" + cls }));
       // el número va a la derecha, fuera del dibujo, para que la línea del RSI no lo tape
-      if (txt) { const t = el("text", { x: ancho - extra + 6, y: yP(v) + 3.5, class: "panel-texto panel-texto--" + cls }); t.textContent = txt; svg.appendChild(t); }
+      if (txt) { const t = el("text", { x: ancho - extra + 6 * k, y: yP(v) + 3.5 * k, class: "panel-texto panel-texto--" + cls }); t.textContent = txt; svg.appendChild(t); }
     };
     // zona sombreada sobre 70 (sobrecompra) y bajo 30 (sobreventa)
     const zona = (a, b, cls, txt) => {
       svg.appendChild(el("rect", { x: 0, width: ancho - extra, y: yP(a), height: yP(b) - yP(a), class: "panel-zona panel-zona--" + cls }));
-      const t = el("text", { x: ancho - extra - 6, y: (yP(a) + yP(b)) / 2 + 3.5, "text-anchor": "end", class: "panel-texto panel-texto--" + cls });
+      const t = el("text", { x: ancho - extra - 6 * k, y: (yP(a) + yP(b)) / 2 + 3.5 * k, "text-anchor": "end", class: "panel-texto panel-texto--" + cls });
       t.textContent = txt;
       svg.appendChild(t);
     };
@@ -305,12 +320,12 @@
     // con menos de 3 velas todavía no hay línea que nombrar
     nombres.forEach(o => { o.t.style.opacity = n < 3 ? 0 : 1; });
     if (n < 3) return;
-    const x = G.cx(n - 1) + G.anchoVela / 2 + 5;
+    const k = G.texto, x = G.cx(n - 1) + G.anchoVela / 2 + 5 * k;
     const pos = nombres.map(o => ({ o, v: r[o.serie[0]][o.serie[1]][G.N0 + n - 1] }))
       .filter(p => p.v !== null && p.v !== undefined)
-      .map(p => ({ o: p.o, y: G.y(p.v) + 3.5 })).sort((a, b) => a.y - b.y);
-    // si dos nombres quedan encima uno del otro, se separan 11 px
-    pos.forEach((p, i) => { if (i && p.y - pos[i - 1].y < 11) p.y = pos[i - 1].y + 11; });
+      .map(p => ({ o: p.o, y: G.y(p.v) + 3.5 * k })).sort((a, b) => a.y - b.y);
+    // si dos nombres quedan encima uno del otro, se separan 11 px (en la escala del texto)
+    pos.forEach((p, i) => { if (i && p.y - pos[i - 1].y < 11 * k) p.y = pos[i - 1].y + 11 * k; });
     pos.forEach(p => { p.o.t.setAttribute("x", x); p.o.t.setAttribute("y", p.y.toFixed(1)); });
   }
   // líneas en el panel entre dos velas (divergencias): data-panel-lineas="vela1:vela2:alza|baja"
@@ -361,21 +376,21 @@
   // nombres de las zonas, encima de las velas y con fondo para que siempre se lean
   // (una zona sin nombre no lleva etiqueta; si el gráfico está oculto, el ancho se mide al mostrarlo)
   function crearEtiquetas(G) {
-    const { svg, y } = G, etiquetas = [];
+    const { svg, y } = G, k = G.texto, etiquetas = [];
     G.zonas.filter(z => z.t).forEach(z => {
       const g = el("g", { class: "zona__etiqueta" });
       const fondo = el("rect", { rx: 4, class: "zona__fondo" });
-      const t = el("text", { x: 10, y: (y(z.a) + y(z.b)) / 2 + 3.5, class: "zona__texto zona__texto--" + z.k });
+      const t = el("text", { x: 5 + 5 * k, y: (y(z.a) + y(z.b)) / 2 + 3.5 * k, class: "zona__texto zona__texto--" + z.k });
       t.textContent = z.t;
       g.append(fondo, t);
       svg.appendChild(g);
-      fondo.setAttribute("x", 5); fondo.setAttribute("y", (y(z.a) + y(z.b)) / 2 - 8);
-      fondo.setAttribute("height", 16);
+      fondo.setAttribute("x", 5); fondo.setAttribute("y", (y(z.a) + y(z.b)) / 2 - 8 * k);
+      fondo.setAttribute("height", 16 * k);
       etiquetas.push({ z, t, fondo });
     });
     return () => etiquetas.forEach(({ z, t, fondo }) => {
-      const largo = (t.getComputedTextLength && t.getComputedTextLength()) || z.t.length * 6.2;
-      fondo.setAttribute("width", largo + 10);
+      const largo = (t.getComputedTextLength && t.getComputedTextLength()) || z.t.length * 6.2 * k;
+      fondo.setAttribute("width", largo + 10 * k);
     });
   }
   // líneas de tendencia: pasan por dos puntos y se prolongan hasta el borde derecho
@@ -389,7 +404,7 @@
       if (l.t) {
         // el nombre va entre los dos puntos, del lado libre de la línea (debajo si sube, encima si baja)
         const iMed = (l.i1 + l.i2) / 2;
-        const t = el("text", { x: cx(iMed), y: y(l.p1 + pend * (iMed - l.i1)) + (pend >= 0 ? 15 : -8), "text-anchor": "middle", class: "directriz__texto" });
+        const t = el("text", { x: cx(iMed), y: y(l.p1 + pend * (iMed - l.i1)) + (pend >= 0 ? 15 : -8) * G.texto, "text-anchor": "middle", class: "directriz__texto" });
         t.textContent = l.t;
         g.appendChild(t);
       }
@@ -473,19 +488,19 @@
     return null;
   }
   function dibujarOrden(G, entrada) {
-    const { orden, extra, y } = G, xE = G.cx(orden.vela), xFin = G.ancho - extra + 4;
+    const { orden, extra, y } = G, k = G.texto, xE = G.cx(orden.vela), xFin = G.ancho - extra + 4;
     const g = el("g", { class: "orden" });
     const linea = (p, tipo, texto) => {
       g.appendChild(el("line", { x1: xE, x2: xFin, y1: y(p), y2: y(p), class: "orden__linea orden__linea--" + tipo }));
-      g.appendChild(el("rect", { x: xFin + 2, y: y(p) - 8, width: extra - 8, height: 16, rx: 4, class: "orden__fondo orden__fondo--" + tipo }));
-      const t = el("text", { x: xFin + 2 + (extra - 8) / 2, y: y(p) + 3.5, class: "orden__texto orden__texto--" + tipo, "text-anchor": "middle" });
+      g.appendChild(el("rect", { x: xFin + 2, y: y(p) - 8 * k, width: extra - 8, height: 16 * k, rx: 4, class: "orden__fondo orden__fondo--" + tipo }));
+      const t = el("text", { x: xFin + 2 + (extra - 8) / 2, y: y(p) + 3.5 * k, class: "orden__texto orden__texto--" + tipo, "text-anchor": "middle" });
       t.textContent = texto;
       g.appendChild(t);
     };
     if (orden.sl !== null) linea(orden.sl, "sl", "SL " + fmt(orden.sl));
     if (orden.tp !== null) linea(orden.tp, "tp", "TP " + fmt(orden.tp));
     linea(entrada, "entrada", (orden.venta ? "Venta " : "Compra ") + fmt(entrada));
-    g.appendChild(el("circle", { cx: xE, cy: y(entrada), r: 4.5, class: "orden__punto" }));
+    g.appendChild(el("circle", { cx: xE, cy: y(entrada), r: 4.5 * k, class: "orden__punto" }));
     G.svg.appendChild(g);
     return g;
   }
@@ -499,18 +514,18 @@
   }
   // aviso del resultado: al tocar SL/TP, o al final si la orden no tocó nada y trae texto propio
   function crearAviso(G, golpe, total) {
-    const { svg, margen, y } = G;
+    const { svg, margen, y } = G, k = G.texto;
     if (!golpe && !G.orden.texto) return { marca: null, aviso: null, tAviso: null };
     const { tipo, texto } = textoAviso(G.orden, golpe);
     let marca = null;
     if (golpe) {
-      marca = el("circle", { cx: G.cx(golpe.i), cy: y(golpe.p), r: 6, class: "orden__golpe orden__golpe--" + golpe.tipo });
+      marca = el("circle", { cx: G.cx(golpe.i), cy: y(golpe.p), r: 6 * k, class: "orden__golpe orden__golpe--" + golpe.tipo });
       svg.appendChild(marca);
     }
     const aviso = el("g", { class: "orden__aviso" });
-    const w = texto.length * 6.6 + 18;
-    aviso.appendChild(el("rect", { x: margen, y: 3, width: w, height: 19, rx: 9.5, class: "orden__fondo orden__fondo--" + tipo }));
-    const t = el("text", { x: margen + w / 2, y: 16.5, "text-anchor": "middle", class: "orden__texto orden__texto--" + tipo });
+    const w = (texto.length * 6.6 + 18) * k;
+    aviso.appendChild(el("rect", { x: margen, y: 3 * k, width: w, height: 19 * k, rx: 9.5 * k, class: "orden__fondo orden__fondo--" + tipo }));
+    const t = el("text", { x: margen + w / 2, y: 16.5 * k, "text-anchor": "middle", class: "orden__texto orden__texto--" + tipo });
     t.textContent = texto;
     aviso.appendChild(t);
     svg.appendChild(aviso);
