@@ -375,7 +375,7 @@
   }
 
   /* ---------- Suscripción (formulario de Brevo «Suscripción web bravotrading.me») ---------- */
-  // Brevo guarda el correo en la lista «Suscriptores web» y envía la plantilla «Bienvenida: chequeos».
+  // Brevo guarda el correo en la lista «Suscriptores web» y envía la plantilla «Bienvenida: tarjeta». Se prueba solo desde un navegador: un POST por curl responde success pero Brevo lo descarta.
   const BREVO = "https://4ea468fe.sibforms.com/serve/MUIFAAH1qEbFEi8oTJTfW4pAkVt5Vh9N4GeDWdqZTLIAZNhng8K-9x1QhLqYTdUtId8kM369PjcvRr4vmZ9R93wh3sLuL03IAVOfUicoI_AkiFFdjg0iK7K4bswo8LHPXU4hi6K_8K_qVhRqb0Q-r9XnKmcLSvFqhUBO_oocl5SAE3QrVtaEPvWodAlu_rQ-jcIQA9JACcoUxxX4Ew==";
   const AVISO_CORREO = "Revisa tu correo: debe verse como nombre@dominio.cl";
   const AVISO_FALLA = "No pude registrarte. Intenta de nuevo en un rato o escríbeme a contacto@bravotrading.me";
@@ -420,4 +420,55 @@
       if (ok) ok.style.display = "block";
     });
   });
+  /* ---------- Medición de visitas (Google Analytics 4, propiedad «bravotrading.me») ---------- */
+  // Analytics solo se carga si la persona acepta; la respuesta queda en localStorage («bt-cookies»: si | no).
+  const GA_ID = "G-70E5W6MJNL";
+  const leerCookies = () => { try { return localStorage.getItem("bt-cookies"); } catch (e) { return null; } };
+  const guardarCookies = v => { try { localStorage.setItem("bt-cookies", v); } catch (e) {} };
+  let gaCargado = false;
+  function cargarAnalytics() {
+    if (gaCargado || location.hostname !== "bravotrading.me") return;  // en local o en pruebas no se mide
+    gaCargado = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", GA_ID);
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+    document.head.appendChild(s);
+  }
+  function avisoCookies() {
+    if (document.querySelector(".cookies")) return;
+    const caja = document.createElement("div");
+    caja.className = "cookies vidrio";
+    caja.setAttribute("role", "dialog");
+    caja.setAttribute("aria-label", "Aviso de cookies");
+    caja.innerHTML = '<p>Uso Google Analytics para saber cuántas personas visitan el sitio y qué guías leen. ' +
+      'No sé quién eres ni vendo tus datos. ¿Lo permites?</p>' +
+      '<div class="cookies__botones"><button class="boton boton--vidrio" type="button" data-cookies="no">No, gracias</button>' +
+      '<button class="boton boton--naranja" type="button" data-cookies="si">Aceptar</button></div>';
+    caja.addEventListener("click", e => {
+      const b = e.target.closest("[data-cookies]");
+      if (!b) return;
+      guardarCookies(b.dataset.cookies);
+      caja.remove();
+      if (b.dataset.cookies === "si") cargarAnalytics();
+      else if (gaCargado) location.reload();  // quien se arrepiente: recargar deja de medir
+    });
+    document.body.appendChild(caja);
+  }
+  const eleccion = leerCookies();
+  if (eleccion === "si") cargarAnalytics();
+  else if (eleccion !== "no") avisoCookies();
+  // enlace en el pie para cambiar de opinión
+  const pieEnlaces = document.querySelector(".pie__enlaces");
+  if (pieEnlaces) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pie__cookies";
+    b.textContent = "Cookies";
+    b.addEventListener("click", avisoCookies);
+    pieEnlaces.appendChild(b);
+  }
 })();
