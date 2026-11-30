@@ -129,13 +129,19 @@
   }
 
   // --- medidas: ancho, márgenes y escala de precios ---
+  // espacio a la derecha: etiquetas de la orden, nombres de las medias o números del panel
+  function anchoExtra(G) {
+    if (G.orden) return 80;
+    if (G.conNombres) return 62;
+    return G.cfg.panel ? 30 : 0;
+  }
   function espacios(G) {
     const conOrden = !!G.orden, conMarcas = G.marcas.length > 0;
     G.margen = 14;
     G.anchoVela = G.paso * 0.62;
     // nombre de cada media al final de su línea (si hay orden, sus etiquetas ocupan ese lado y basta la leyenda)
     G.conNombres = !conOrden && (G.cfg.medias.length > 0 || !!G.cfg.canal);
-    G.extra = conOrden ? 80 : G.conNombres ? 62 : G.cfg.panel ? 30 : 0;   // espacio a la derecha para etiquetas
+    G.extra = anchoExtra(G);
     G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 : 0);  // espacio arriba (resultado, marcas)
     G.inf = conMarcas ? 12 : 0;
     G.ancho = G.margen * 2 + G.paso * G.velas.length + G.extra;
