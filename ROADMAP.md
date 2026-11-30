@@ -34,7 +34,9 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] Google Analytics con aviso de cookies: cuenta «Bravo Trading», propiedad «bravotrading.me» (G-70E5W6MJNL), se carga solo si la persona acepta (`bt-cookies` en localStorage) y solo en bravotrading.me; botón «Cookies» en el pie para cambiar de opinión (rama `lanzamiento`)
 - [x] Borrar la clave API temporal de Brevo «configuracion-inicial (borrar)» (borrada el 2026-11-29; Brevo entra con la cuenta de Google, así que la verificación en dos pasos es la de Google)
 - [x] Gráficos de velas en celular: no bajan del 80 % de su tamaño de dibujo y se deslizan de lado, abriendo en las últimas velas, con el aviso «← Desliza…» (textos de 7-8 px en vez de 2-4 px; rama `lanzamiento`)
-- [ ] Contraste de textos chicos sobre los brillos de fondo (Lighthouse accesibilidad 92-96): miga, «Trading» del logo, etiquetas naranjas; decidir con Bravo porque toca el diseño
+- [x] Contraste de textos chicos (2026-11-30, rama `contraste-indicadores`): `--suave` y `--tenue` más claros, `--naranja-texto` para etiquetas chicas, miga y rojos más claros, vidrio oscuro en la barra, la píldora y el gráfico de la portada; medido por píxeles en 4 páginas a 390 y 1280 px, todo sobre 4,5:1 salvo el logo (exento)
+- [x] Indicadores fáciles de reconocer: nombre al final de cada línea («EMA 8», «Canal ATR»), líneas más gruesas con borde oscuro, RSI con zonas de sobrecompra y sobreventa sombreadas y los números 70/50/30 fuera del dibujo
+- [x] Logo en celular: el botón tapaba la «g» de «Trading» entre 381 y 420 px
 
 ## Orden del proyecto
 - [x] Estructurar los directorios: separar `assets/` en `css/`, `js/` e `img/`; renombrar `v2.css` y `v2.js` con nombres que no dependan de la versión; traer al repo los scripts que generan las guías (hoy viven fuera, en una carpeta temporal) en `herramientas/`; agregar un `README.md` (pedido de Kenno, 2026-11-28) — hecho en el PR de la rama `ordenar-estructura` (2026-11-29)

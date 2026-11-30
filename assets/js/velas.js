@@ -129,11 +129,19 @@
   }
 
   // --- medidas: ancho, márgenes y escala de precios ---
+  // espacio a la derecha: etiquetas de la orden, nombres de las medias o números del panel
+  function anchoExtra(G) {
+    if (G.orden) return 80;
+    if (G.conNombres) return 62;
+    return G.cfg.panel ? 30 : 0;
+  }
   function espacios(G) {
     const conOrden = !!G.orden, conMarcas = G.marcas.length > 0;
     G.margen = 14;
     G.anchoVela = G.paso * 0.62;
-    G.extra = conOrden ? 80 : 0;   // espacio a la derecha para las etiquetas de la orden
+    // nombre de cada media al final de su línea (si hay orden, sus etiquetas ocupan ese lado y basta la leyenda)
+    G.conNombres = !conOrden && (G.cfg.medias.length > 0 || !!G.cfg.canal);
+    G.extra = anchoExtra(G);
     G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 : 0);  // espacio arriba (resultado, marcas)
     G.inf = conMarcas ? 12 : 0;
     G.ancho = G.margen * 2 + G.paso * G.velas.length + G.extra;
@@ -232,28 +240,73 @@
     titulo.textContent = nombre;
     const yP = G.yP = v => top + 16 + (hi - v) / (hi - lo) * (bot - top - 16);
     const nivel = (v, cls, txt) => {
-      svg.appendChild(el("line", { x1: 0, x2: ancho - extra, y1: yP(v), y2: yP(v), class: "panel-nivel " + cls }));
-      if (txt) { const t = el("text", { x: ancho - extra - 4, y: yP(v) - 3, "text-anchor": "end", class: "panel-texto" }); t.textContent = txt; svg.appendChild(t); }
+      svg.appendChild(el("line", { x1: 0, x2: ancho - extra, y1: yP(v), y2: yP(v), class: "panel-nivel panel-nivel--" + cls }));
+      // el número va a la derecha, fuera del dibujo, para que la línea del RSI no lo tape
+      if (txt) { const t = el("text", { x: ancho - extra + 6, y: yP(v) + 3.5, class: "panel-texto panel-texto--" + cls }); t.textContent = txt; svg.appendChild(t); }
     };
-    if (rsiPanel) { nivel(70, "panel-nivel--res", "70"); nivel(50, "panel-nivel--medio", "50"); nivel(30, "panel-nivel--sop", "30"); }
+    // zona sombreada sobre 70 (sobrecompra) y bajo 30 (sobreventa)
+    const zona = (a, b, cls, txt) => {
+      svg.appendChild(el("rect", { x: 0, width: ancho - extra, y: yP(a), height: yP(b) - yP(a), class: "panel-zona panel-zona--" + cls }));
+      const t = el("text", { x: ancho - extra - 6, y: (yP(a) + yP(b)) / 2 + 3.5, "text-anchor": "end", class: "panel-texto panel-texto--" + cls });
+      t.textContent = txt;
+      svg.appendChild(t);
+    };
+    if (rsiPanel) {
+      zona(hi, 70, "res", "Sobrecompra"); zona(30, lo, "sop", "Sobreventa");
+      nivel(70, "res", "70"); nivel(50, "medio", "50"); nivel(30, "sop", "30");
+      titulo.classList.add("panel-titulo--rsi");
+    }
     else {
-      nivel(0, "", "0");
+      nivel(0, "medio", "0");
       ind.hist = G.velas.map((_, i) => { const r = el("rect", { x: G.cx(i) - G.anchoVela / 2, width: G.anchoVela, class: "ind-hist" }); svg.appendChild(r); return r; });
     }
     svg.appendChild(titulo);
     ind.panel = (rsiPanel ? ["ind-rsi"] : ["ind-macd", "ind-senal"]).map(c => linea("ind " + c));
   }
   function crearIndicadores(G) {
-    const ind = { medias: [], bandas: [], canal: [], panel: [], hist: [] };
+    const ind = { medias: [], bandas: [], canal: [], panel: [], hist: [], nombres: [] };
     G.yP = null;
     if (!G.hayInd) return ind;
     const { svg, cfg } = G;
-    const linea = cls => { const l = el("polyline", { class: cls }); svg.appendChild(l); return l; };
+    // cada línea lleva debajo un borde oscuro (ind-fondo) para que se separe de las velas
+    const linea = cls => {
+      const fondo = el("polyline", { class: "ind-fondo" }), l = el("polyline", { class: cls });
+      svg.append(fondo, l);
+      l.fondo = fondo;
+      return l;
+    };
     if (cfg.bandas) ind.bandas = [0, 1, 2].map(k => linea("ind ind-banda" + (k === 1 ? " ind-banda--media" : "")));
     if (cfg.canal) ind.canal = [0, 1].map(() => linea("ind ind-canal"));
     ind.medias = cfg.medias.map(m => linea("ind ind-media ind-media--" + m.c));
     if (cfg.panel) crearPanel(G, ind, linea);
+    ind.nombres = crearNombres(G);
     return ind;
+  }
+  // nombre al final de cada media («EMA 8») y del canal; sigue a la línea mientras se dibuja
+  function crearNombres(G) {
+    if (!G.conNombres) return [];
+    const nombre = (texto, cls, serie) => {
+      const t = el("text", { class: "ind-nombre " + cls });
+      t.textContent = texto;
+      G.svg.appendChild(t);
+      return { t, serie };
+    };
+    const todos = G.cfg.medias.map((m, j) => nombre(m.tipo.toUpperCase() + " " + m.n, "ind-nombre--" + m.c, ["medias", j]));
+    if (G.cfg.canal) todos.push(nombre("Canal ATR", "ind-nombre--canal", ["canal", 0]));
+    return todos;
+  }
+  function moverNombres(G, nombres, r, n) {
+    if (!nombres.length) return;
+    // con menos de 3 velas todavía no hay línea que nombrar
+    nombres.forEach(o => { o.t.style.opacity = n < 3 ? 0 : 1; });
+    if (n < 3) return;
+    const x = G.cx(n - 1) + G.anchoVela / 2 + 5;
+    const pos = nombres.map(o => ({ o, v: r[o.serie[0]][o.serie[1]][G.N0 + n - 1] }))
+      .filter(p => p.v !== null && p.v !== undefined)
+      .map(p => ({ o: p.o, y: G.y(p.v) + 3.5 })).sort((a, b) => a.y - b.y);
+    // si dos nombres quedan encima uno del otro, se separan 11 px
+    pos.forEach((p, i) => { if (i && p.y - pos[i - 1].y < 11) p.y = pos[i - 1].y + 11; });
+    pos.forEach(p => { p.o.t.setAttribute("x", x); p.o.t.setAttribute("y", p.y.toFixed(1)); });
   }
   // líneas en el panel entre dos velas (divergencias): data-panel-lineas="vela1:vela2:alza|baja"
   function crearLineasPanel(G) {
@@ -287,12 +340,17 @@
     const cierres = hechas.map(v => v[3]), hl = hechas.map(v => [v[1], v[2]]);
     if (k < G.velas.length && actual) { cierres.push(actual.precio); hl.push([actual.hi, actual.lo]); }
     const r = calcularIndicadores(G.cfg, cierres, hl), n = cierres.length - G.N0;
-    const trazar = (lineas, datos, yy) => lineas.forEach((l, j) => l.setAttribute("points", puntos(G, datos[j], yy, n)));
+    const trazar = (lineas, datos, yy) => lineas.forEach((l, j) => {
+      const p = puntos(G, datos[j], yy, n);
+      l.setAttribute("points", p);
+      l.fondo.setAttribute("points", p);
+    });
     trazar(ind.medias, r.medias, G.y);
     trazar(ind.bandas, r.bandas, G.y);
     trazar(ind.canal, r.canal, G.y);
     trazar(ind.panel, r.panel, G.yP);
     pintarHist(G, ind.hist, r, n);
+    moverNombres(G, ind.nombres, r, n);
   }
 
   // nombres de las zonas, encima de las velas y con fondo para que siempre se lean
