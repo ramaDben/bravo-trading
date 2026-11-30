@@ -294,15 +294,8 @@ svg.velas { width: 100%; height: auto; max-height: 190px; display: block; }
 .velas .zona__fondo { fill: rgba(8,10,16,.88); }
 .zona__texto--sop { fill: #5eead4; } .zona__texto--res { fill: #ffb36b; } .zona__texto--rol { fill: #c4b5fd; }
 svg.velas--ancho { max-height: 240px; }
-.velas-marco { position: relative; }
-.velas-desliza { margin: 6px 0 0; color: var(--tenue); font: 600 .72rem var(--mono); text-align: center; }
-.velas-desliza, .velas-desliza[hidden] { display: none; }
-@media (max-width: 760px) {
-  /* el gráfico no baja del 80 % de su tamaño de dibujo: si no cabe, se desliza de lado */
-  .velas-marco { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .velas-marco > svg.velas { width: max(100%, calc(var(--vb-ancho) * .8px)); max-width: none; max-height: none; }
-  .velas-desliza:not([hidden]) { display: block; }
-}
+/* en celular el gráfico se ve entero y velas.js le da el alto (sin tope) */
+@media (max-width: 760px) { svg.velas { max-height: none; } }
 .preguntas details { padding: 16px 20px; border-radius: 16px; margin-bottom: 10px; }
 .preguntas summary { cursor: pointer; font-weight: 600; color: var(--texto); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
 .preguntas summary::-webkit-details-marker { display: none; }

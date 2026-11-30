@@ -39,7 +39,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] Logo en celular: el botón tapaba la «g» de «Trading» entre 381 y 420 px
 - [x] Comparaciones entre activos en celular (2026-11-30, rama `comparar-movil`): los pares de la guía intermercado (oro/plata, cobre/USDCLP) se ven enteros, uno sobre otro con la misma escala de tiempo y sin deslizarse; rótulos «Máx» legibles también en escritorio
 - [x] Auditoría móvil (2026-11-30, rama `movil-flechas`): flechas ↑/↓ del texto en verde y rojo como en los gráficos; todas las comparaciones «Así no / Así sí» se ven enteras (antes se deslizaban y ocultaban la entrada) con sus textos agrandados en proporción; rótulos de la anatomía de la vela legibles; toques más cómodos en el pie y la miga
-- [ ] Decidir con Bravo: los gráficos grandes sueltos (sobre todo en indicadores e intermercado) siguen deslizándose en celular y muestran solo 30-45 % de las velas; ¿se muestran enteros como las comparaciones?
+- [x] Gráficos enteros en celular (decisión de Bravo, 2026-11-30, rama `graficos-enteros`): ningún gráfico se desliza; todos caben a lo ancho con al menos 190 px de alto (+72 px de panel) y textos agrandados en proporción; marcas y avisos nunca se salen del dibujo. Reemplaza «no bajan del 80 % y se deslizan»
 
 ## Orden del proyecto
 - [x] Estructurar los directorios: separar `assets/` en `css/`, `js/` e `img/`; renombrar `v2.css` y `v2.js` con nombres que no dependan de la versión; traer al repo los scripts que generan las guías (hoy viven fuera, en una carpeta temporal) en `herramientas/`; agregar un `README.md` (pedido de Kenno, 2026-11-28) — hecho en el PR de la rama `ordenar-estructura` (2026-11-29)
