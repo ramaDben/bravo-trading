@@ -6,10 +6,13 @@
   const NS = "http://www.w3.org/2000/svg";
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const T_CONTEXTO = 420, T_PATRON = 1800, PAUSA = 3200;
-  // Los gráficos de una comparación (.lado: «Así no / Así sí», oro / plata) se ven siempre enteros, sin
-  // deslizarse, para poder compararlos de un vistazo. Como el dibujo se achica, sus textos crecen en proporción
-  // (G.texto) hasta leerse a ~9 px en pantalla.
+  // Los gráficos se ven siempre enteros, sin deslizarse (decisión de Bravo, 2026-11-30): en celular se ve todo
+  // el contexto y las comparaciones se leen de un vistazo. Como el dibujo se achica, sus textos crecen en
+  // proporción (G.texto) hasta leerse a ~9 px en pantalla.
   const TEXTO_PANTALLA = 0.9, TEXTO_MAX = 3.2;
+  // en celular el dibujo gana alto para no quedar aplastado al caber entero: px mínimos en pantalla
+  const movil = window.matchMedia("(max-width: 760px)");
+  const ALTO_MOVIL = 190, PANEL_MOVIL = 72;
 
   function el(tag, attrs) {
     const n = document.createElementNS(NS, tag);
@@ -121,7 +124,6 @@
       altoPanel: cfg.panel ? Number(ds.panelAlto || 100) : 0,
       resalte: Number(ds.resalte || 0),
       alto: Number(ds.alto || 170),
-      compacto: !!svg.closest(".lado"),
       paso: Number(ds.paso || 34),
       orden: leerOrden(ds.orden),
       // marcas sobre máximos o mínimos: data-marcas="vela:h|l:Texto:alza|baja|neutra; ..."
@@ -134,11 +136,15 @@
   }
 
   // --- medidas: ancho, márgenes y escala de precios ---
-  // espacio a la derecha: etiquetas de la orden, nombres de las medias o números del panel
-  // escala del texto: cuánto se achica el dibujo de un gráfico compacto al caber en su caja (ancho y alto máximo)
+  // ancho útil de la caja del gráfico (sin el relleno)
+  function anchoCaja(svg) {
+    const caja = svg.parentElement, cs = getComputedStyle(caja);
+    return caja.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  }
+  // escala del texto: cuánto se achica el dibujo al caber en su caja (ancho y alto máximo)
   function escalaTexto(G, base, extra) {
-    const caja = G.svg.parentElement.clientWidth;
-    if (!G.compacto || !caja) return 1;
+    const caja = anchoCaja(G.svg);
+    if (!caja) return 1;
     const maxAlto = parseFloat(getComputedStyle(G.svg).maxHeight) || Infinity;
     let k = 1;
     for (let vuelta = 0; vuelta < 2; vuelta++) {
@@ -147,6 +153,15 @@
     }
     return k;
   }
+  // en celular: alto de dibujo para que el gráfico, achicado a su caja, mida al menos ALTO_MOVIL px (+ panel)
+  function altoMovil(G) {
+    const caja = anchoCaja(G.svg);
+    if (!movil.matches || !caja) return;
+    const esc = caja / G.ancho;
+    G.alto = Math.max(G.alto, ALTO_MOVIL / esc);
+    if (G.altoPanel) G.altoPanel = Math.max(G.altoPanel, PANEL_MOVIL / esc);
+  }
+  // espacio a la derecha: etiquetas de la orden, nombres de las medias o números del panel
   function anchoExtra(G) {
     if (G.orden) return 80;
     if (G.conNombres) return 62;
@@ -165,6 +180,7 @@
     G.sup = ((conOrden ? 24 : 0) + (conMarcas ? 12 : 0)) * G.texto;  // espacio arriba (resultado, marcas)
     G.inf = conMarcas ? 12 * G.texto : 0;
     G.ancho = base + G.extra;
+    altoMovil(G);
   }
   function escalar(G) {
     espacios(G);
@@ -416,7 +432,9 @@
   function crearRotulos(G) {
     return G.marcas.map(m => {
       const [, h, l] = G.velas[m.i];
-      const t = el("text", { x: G.cx(m.i), y: m.arriba ? G.y(h) - 6 * G.texto : G.y(l) + 13 * G.texto, "text-anchor": "middle", class: "marca marca--" + m.k });
+      // centrada sobre su vela, pero sin salirse por los bordes del dibujo
+      const medio = m.t.length * 3.2 * G.texto, x = Math.min(Math.max(G.cx(m.i), medio), G.ancho - medio);
+      const t = el("text", { x, y: m.arriba ? G.y(h) - 6 * G.texto : G.y(l) + 13 * G.texto, "text-anchor": "middle", class: "marca marca--" + m.k });
       t.textContent = m.t;
       G.svg.appendChild(t);
       return { t, i: m.i };
@@ -523,10 +541,12 @@
       svg.appendChild(marca);
     }
     const aviso = el("g", { class: "orden__aviso" });
-    const w = (texto.length * 6.6 + 18) * k;
+    // si el aviso no cabe a lo ancho, el texto se comprime para caber
+    const cabe = G.ancho - margen * 2, w = Math.min((texto.length * 6.6 + 18) * k, cabe);
     aviso.appendChild(el("rect", { x: margen, y: 3 * k, width: w, height: 19 * k, rx: 9.5 * k, class: "orden__fondo orden__fondo--" + tipo }));
     const t = el("text", { x: margen + w / 2, y: 16.5 * k, "text-anchor": "middle", class: "orden__texto orden__texto--" + tipo });
     t.textContent = texto;
+    if (w === cabe) { t.setAttribute("textLength", w - 14 * k); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
     aviso.appendChild(t);
     svg.appendChild(aviso);
     return { marca, aviso, tAviso: golpe ? golpe.T : total };
@@ -561,34 +581,9 @@
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && rafId === null) { inicio = null; rafId = requestAnimationFrame(bucle); }
-    }, { threshold: 0.4 }).observe(svg.parentElement);  // el marco: en celular el gráfico es más ancho que la pantalla
+    }, { threshold: 0.4 }).observe(svg);
     // «repetir»: vuelve a formar el gráfico desde la primera vela
     svg.addEventListener("repetir", () => { medir(); inicio = null; cuadro(0); });
-  }
-
-  // En celular los gráficos anchos no se achican hasta volverse ilegibles: mantienen un tamaño mínimo
-  // (CSS, con --vb-ancho) y se deslizan de lado. Abren mostrando las últimas velas, donde está la acción.
-  function enmarcar(G) {
-    const { svg } = G;
-    if (G.compacto) { svg.classList.add("velas--compacto"); return; }
-    const marco = document.createElement("div");
-    marco.className = "velas-marco";
-    svg.style.setProperty("--vb-ancho", G.ancho);
-    svg.replaceWith(marco);
-    marco.appendChild(svg);
-    const aviso = document.createElement("p");
-    aviso.className = "velas-desliza";
-    aviso.textContent = "← Desliza para ver las velas anteriores";
-    marco.after(aviso);
-    const alFinal = () => {
-      const desborda = marco.scrollWidth > marco.clientWidth + 2;
-      aviso.hidden = !desborda;
-      if (desborda && !marco.dataset.movido) marco.scrollLeft = marco.scrollWidth;
-    };
-    marco.addEventListener("scroll", () => { if (marco.scrollLeft + marco.clientWidth < marco.scrollWidth - 2) marco.dataset.movido = "1"; }, { passive: true });
-    addEventListener("resize", alFinal);
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) alFinal(); }).observe(marco);
-    alFinal();
   }
 
   function preparar(svg) {
@@ -596,7 +591,6 @@
     G.N0 = G.previasV.length;
     escalar(G);
     rotular(G);
-    enmarcar(G);
     dibujarFondo(G);
     const marco = crearMarco(G);
     const piezas = crearPiezas(G);
