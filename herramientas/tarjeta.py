@@ -20,13 +20,13 @@ TEMPORAL = RAIZ / "herramientas" / "tarjeta"
 ENLACE = "bravotrading.me/antes-de-operar.html"
 
 PREGUNTAS = [
-    ("01", "¿El precio está en una <b>zona</b> que marqué en la temporalidad mayor?", "Soportes y resistencias"),
-    ("02", "¿Voy <b>a favor de la tendencia</b>?", "Tendencia y estructura"),
-    ("03", "¿Cerró una <b>vela que confirma</b> la entrada?", "Velas japonesas"),
-    ("04", "¿Las <b>medias y el RSI</b> no dicen lo contrario?", "Indicadores técnicos"),
-    ("05", "¿El <b>intermercado</b> apunta para el mismo lado hoy?", "Intermercado"),
-    ("06", "¿Tengo el <b>stop</b> donde la idea deja de valer y el <b>lote calculado</b>?", "Obligatoria"),
-    ("07", "¿El <b>objetivo</b> está a 1,5 veces el riesgo o más?", "Obligatoria"),
+    ("01", "¿El precio está en una <b>zona</b> que marqué en la temporalidad mayor?", "Un soporte o una resistencia marcados en el diario o en 4 horas, donde el precio ya reaccionó antes.", "Soportes y resistencias"),
+    ("02", "¿Voy <b>a favor de la tendencia</b>?", "Compra si hace máximos y mínimos más altos; venta si los hace más bajos. Si está lateral, cuenta como no.", "Tendencia y estructura"),
+    ("03", "¿Cerró una <b>vela que confirma</b> la entrada?", "La vela ya cerró y rechaza la zona en tu dirección: por ejemplo, un martillo o una envolvente alcista sobre un soporte.", "Velas japonesas"),
+    ("04", "¿Las <b>medias y el RSI</b> acompañan la dirección de la operación?", "En una compra: precio sobre las medias, EMA 8 sobre la 13 y RSI sobre 50. En una venta, al revés.", "Indicadores técnicos"),
+    ("05", "¿El <b>intermercado</b> apunta para el mismo lado hoy?", "Las tasas, el dólar y el cobre empujan hacia tu operación. Por ejemplo, tasas a la baja empujan el oro al alza.", "Intermercado"),
+    ("06", "¿Tengo el <b>stop</b> donde la idea deja de valer y el <b>lote calculado</b>?", "En una compra, el stop va bajo el último mínimo más alto o bajo el soporte. El lote sale de la calculadora.", "Obligatoria"),
+    ("07", "¿El <b>objetivo</b> está a 1,5 veces el riesgo o más?", "Si el stop está a 100 ticks, la siguiente zona en tu dirección está a 150 ticks o más.", "Obligatoria"),
 ]
 
 ESCALONES = [
@@ -52,7 +52,7 @@ ESTILO = """
 html, body { margin: 0; }
 body { font-family: Inter, system-ui, sans-serif; color: #1b1f27; font-size: 12pt; line-height: 1.35;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.hoja { width: 210mm; height: 297mm; padding: 15mm 17mm 12mm; display: flex; flex-direction: column; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 16mm 10mm; display: flex; flex-direction: column; }
 .cabeza { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #ff7a1a;
   padding-bottom: 3.5mm; }
 .marca { display: flex; align-items: center; gap: 8px; font-family: Archivo, Inter, sans-serif; font-weight: 800;
@@ -60,27 +60,28 @@ body { font-family: Inter, system-ui, sans-serif; color: #1b1f27; font-size: 12p
 .marca em { color: #ff6a00; font-style: italic; }
 .etiqueta { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; font-weight: 600; color: #6b7383;
   letter-spacing: .06em; text-transform: uppercase; }
-h1 { font-family: Archivo, Inter, sans-serif; font-weight: 800; font-size: 30pt; letter-spacing: -.02em;
-  margin: 7mm 0 1.5mm; line-height: 1.05; }
+h1 { font-family: Archivo, Inter, sans-serif; font-weight: 800; font-size: 26pt; letter-spacing: -.02em;
+  margin: 6mm 0 1.5mm; line-height: 1.05; }
 h1 span { color: #ff6a00; }
-.uso { color: #5a6270; font-size: 11pt; margin: 0 0 6mm; }
+.uso { color: #5a6270; font-size: 10.5pt; margin: 0 0 4mm; }
 ol { list-style: none; margin: 0; padding: 0; }
-li { display: grid; grid-template-columns: 11mm 1fr 8mm; align-items: center; gap: 4mm; padding: 3.2mm 0;
+li { display: grid; grid-template-columns: 11mm 1fr 8mm; align-items: center; gap: 4mm; padding: 1.7mm 0;
   border-bottom: 1px solid #e6e8ec; }
 li .n { font-family: "JetBrains Mono", monospace; font-weight: 600; color: #ff6a00; font-size: 12pt; }
-li p { margin: 0; font-size: 13.5pt; }
+li p { margin: 0; font-size: 12.5pt; }
 li p b { font-weight: 700; }
+li .ayuda { display: block; color: #4b5260; font-size: 9pt; line-height: 1.3; margin-top: .8mm; }
 li small { display: block; color: #7b8392; font-family: "JetBrains Mono", monospace; font-size: 7.6pt;
   text-transform: uppercase; letter-spacing: .05em; margin-top: .8mm; }
 li .casilla { width: 7mm; height: 7mm; border: 1.6px solid #3a414d; border-radius: 1.5mm; }
-h2 { font-family: Archivo, Inter, sans-serif; font-size: 13pt; margin: 6mm 0 2mm; }
+h2 { font-family: Archivo, Inter, sans-serif; font-size: 13pt; margin: 4mm 0 1.5mm; }
 table { width: 100%; border-collapse: collapse; font-size: 12pt; }
-td { padding: 2.2mm 3mm; border-bottom: 1px solid #e6e8ec; }
+td { padding: 1.4mm 3mm; border-bottom: 1px solid #e6e8ec; }
 td + td { text-align: right; font-weight: 700; color: #15803d; white-space: nowrap; }
 td.no { color: #be123c; }
 tr:first-child td { border-top: 1px solid #e6e8ec; }
 .espacio { flex: 1; }
-.regla { margin: 6mm 0 0; padding: 4mm 5mm; border-radius: 6px; background: #14171f; color: #f3f4f6;
+.regla { margin: 4mm 0 0; padding: 3mm 5mm; border-radius: 6px; background: #14171f; color: #f3f4f6;
   font-size: 11.5pt; font-weight: 500; }
 .regla b { color: #ffb36b; font-family: "JetBrains Mono", monospace; font-size: 8.5pt; letter-spacing: .06em;
   text-transform: uppercase; display: block; margin-bottom: 1mm; }
@@ -95,8 +96,9 @@ FUENTES = ('<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wg
 
 def pagina():
     preguntas = "".join(
-        f'<li><span class="n">{n}</span><p>{texto}<small>{html.escape(guia)}</small></p><span class="casilla"></span></li>'
-        for n, texto, guia in PREGUNTAS)
+        f'<li><span class="n">{n}</span><p>{texto}<span class="ayuda">{html.escape(ayuda)}</span>'
+        f'<small>{html.escape(guia)}</small></p><span class="casilla"></span></li>'
+        for n, texto, ayuda, guia in PREGUNTAS)
     escalones = "".join(f'<tr><td>{html.escape(a)}</td><td class="{c}">{html.escape(b)}</td></tr>'
                         for a, b, c in ESCALONES)
     return f"""<!doctype html>

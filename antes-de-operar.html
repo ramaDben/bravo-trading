@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/sitio.css?v=25">
+  <link rel="stylesheet" href="assets/css/sitio.css?v=26">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -85,19 +85,19 @@
   <div class="contenedor herramienta">
     <form class="chequeo vidrio" data-chequeo>
       <ol class="chequeo__lista">
-        <li><p>¿El precio está en una <strong>zona</strong> que marqué en la temporalidad mayor?</p><span class="chequeo__guia"><a href="guias/soportes-y-resistencias.html">Nivel 01</a></span>
+        <li><p>¿El precio está en una <strong>zona</strong> que marqué en la temporalidad mayor?<small class="chequeo__ayuda">Un soporte o una resistencia marcados en el diario o en 4 horas, donde el precio ya reaccionó antes.</small></p><span class="chequeo__guia"><a href="guias/soportes-y-resistencias.html">Nivel 01</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p1" value="si"><span>Sí</span></label><label><input type="radio" name="p1" value="no"><span>No</span></label></span></li>
-        <li><p>¿Voy <strong>a favor de la tendencia</strong>?</p><span class="chequeo__guia"><a href="guias/tendencia-y-estructura.html">Nivel 02</a></span>
+        <li><p>¿Voy <strong>a favor de la tendencia</strong>?<small class="chequeo__ayuda">Compra si hace máximos y mínimos más altos; venta si los hace más bajos. Si está lateral, cuenta como no.</small></p><span class="chequeo__guia"><a href="guias/tendencia-y-estructura.html">Nivel 02</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p2" value="si"><span>Sí</span></label><label><input type="radio" name="p2" value="no"><span>No</span></label></span></li>
-        <li><p>¿Cerró una <strong>vela que confirma</strong> la entrada?</p><span class="chequeo__guia"><a href="guias/velas-japonesas.html">Nivel 03</a></span>
+        <li><p>¿Cerró una <strong>vela que confirma</strong> la entrada?<small class="chequeo__ayuda">La vela ya cerró y rechaza la zona en tu dirección: por ejemplo, un martillo o una envolvente alcista sobre un soporte.</small></p><span class="chequeo__guia"><a href="guias/velas-japonesas.html">Nivel 03</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p3" value="si"><span>Sí</span></label><label><input type="radio" name="p3" value="no"><span>No</span></label></span></li>
-        <li><p>¿Las <strong>medias y el RSI</strong> no dicen lo contrario?</p><span class="chequeo__guia"><a href="guias/indicadores-tecnicos.html">Nivel 04</a></span>
+        <li><p>¿Las <strong>medias y el RSI</strong> acompañan la dirección de la operación?<small class="chequeo__ayuda">En una compra: precio sobre las medias, EMA 8 sobre la 13 y RSI sobre 50. En una venta, al revés.</small></p><span class="chequeo__guia"><a href="guias/indicadores-tecnicos.html">Nivel 04</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p4" value="si"><span>Sí</span></label><label><input type="radio" name="p4" value="no"><span>No</span></label></span></li>
-        <li><p>¿El <strong>intermercado</strong> apunta para el mismo lado hoy?</p><span class="chequeo__guia"><a href="guias/intermercado.html">Nivel 05</a></span>
+        <li><p>¿El <strong>intermercado</strong> apunta para el mismo lado hoy?<small class="chequeo__ayuda">Las tasas, el dólar y el cobre empujan hacia tu operación. Por ejemplo, tasas a la baja empujan el oro al alza.</small></p><span class="chequeo__guia"><a href="guias/intermercado.html">Nivel 05</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p5" value="si"><span>Sí</span></label><label><input type="radio" name="p5" value="no"><span>No</span></label></span></li>
-        <li><p>¿Tengo el <strong>stop</strong> donde la idea deja de valer y el <strong>lote calculado</strong>?</p><span class="chequeo__guia">Obligatoria · <a href="#lote">Calcúlalo abajo</a></span>
+        <li><p>¿Tengo el <strong>stop</strong> donde la idea deja de valer y el <strong>lote calculado</strong>?<small class="chequeo__ayuda">En una compra, el stop va bajo el último mínimo más alto o bajo el soporte. El lote sale de la calculadora.</small></p><span class="chequeo__guia">Obligatoria · <a href="#lote">Calcúlalo abajo</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p6" value="si"><span>Sí</span></label><label><input type="radio" name="p6" value="no"><span>No</span></label></span></li>
-        <li><p>¿El <strong>objetivo</strong> está a 1,5 veces el riesgo o más?</p><span class="chequeo__guia">Obligatoria · <a href="guias/gestion-de-riesgo.html#beneficio">Nivel 06</a></span>
+        <li><p>¿El <strong>objetivo</strong> está a 1,5 veces el riesgo o más?<small class="chequeo__ayuda">Si el stop está a 100 ticks, la siguiente zona en tu dirección está a 150 ticks o más.</small></p><span class="chequeo__guia">Obligatoria · <a href="guias/gestion-de-riesgo.html#beneficio">Nivel 06</a></span>
           <span class="chequeo__sino"><label><input type="radio" name="p7" value="si"><span>Sí</span></label><label><input type="radio" name="p7" value="no"><span>No</span></label></span></li>
       </ol>
       <div class="veredicto" data-veredicto="pendiente" role="status" aria-live="polite">
@@ -171,6 +171,6 @@
   </div>
 </footer>
 
-<script src="assets/js/sitio.js?v=25"></script>
+<script src="assets/js/sitio.js?v=26"></script>
 </body>
 </html>

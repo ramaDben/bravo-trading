@@ -481,6 +481,7 @@ svg.velas--panel { max-height: 400px; }
   column-gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--vidrio-borde); }
 .chequeo__lista li::before { content: counter(pregunta, decimal-leading-zero); grid-area: n; font: 700 .85rem var(--mono); color: var(--naranja); }
 .chequeo__lista p { grid-area: p; margin: 0; }
+.chequeo__ayuda { display: block; margin-top: 4px; color: var(--suave); font-size: .86rem; line-height: 1.4; }
 .chequeo__guia { grid-area: a; font: 600 .74rem var(--mono); color: var(--suave); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
 .chequeo__guia a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .chequeo__guia a:hover { color: var(--naranja); }
