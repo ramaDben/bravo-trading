@@ -13,7 +13,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 ## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
 - [x] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage) — hecho en la rama `progreso-guias` (2026-11-29)
 - [ ] Quitar los candados cuando estén las 6 guías
-- [ ] Un PDF o lista de chequeo por guía como opción para dejar el correo
+- [x] ~~Un PDF de chequeo por guía~~ reemplazado (2026-11-29, decisión de Bravo: 75 casillas eran demasiada carga) por la página `antes-de-operar.html`: 7 preguntas que dan el riesgo (2 %, 1 %, 0,5 % o no operar) y calculan el lote, abierta y sin correo. Quien se suscribe recibe la tarjeta imprimible `assets/pdf/tarjeta-antes-de-operar.pdf` (`herramientas/tarjeta.py`). La guía 06 pasó a los tres escalones de riesgo
 
 ## Datos de Bravo
 - [ ] Foto vertical para «Sobre mí»
@@ -22,13 +22,17 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 ## Publicación
 - [x] `git init` y repo en GitHub (cuenta ramaDben)
 - [x] GitHub Pages
-- [ ] Formulario de correo real (Formspree o Google Forms)
+- [x] Formulario de correo real: Brevo (cuenta con el Google de Bravo, plan gratis). El formulario «Suscripción web bravotrading.me» guarda el correo en la lista «Suscriptores web» y manda la plantilla «Bienvenida: chequeos» desde contacto@bravotrading.me, con el dominio autenticado (DKIM y DMARC) (2026-11-29)
 - [x] Validar el correo del formulario: hoy acepta `algo@algo` sin dominio; exigir un dominio válido con punto y extensión (aviso de Kenno, 2026-11-28) — hecho en la rama `validar-correo` (2026-11-29); falta repetir la validación en el servicio real cuando se conecte
-- [ ] Dominio `bravotrading.me` (GitHub Student Pack): registrado en Namecheap el 2026-11-29 (cuenta `bravotradingme`) con el DNS de GitHub Pages; falta que el registro lo publique, conectar Pages y activar HTTPS (rama `dominio-propio`)
-- [ ] Correo `contacto@bravotrading.me`: el enlace «Contacto» del pie ya apunta ahí (2026-11-29); al activar el dominio, crear el reenvío gratis de Namecheap hacia el correo de Bravo y probar que llegue. Hasta entonces el enlace rebota
+- [x] Dominio `bravotrading.me` (GitHub Student Pack): registrado en Namecheap el 2026-11-29 (cuenta `bravotradingme`), Pages con HTTPS obligatorio (PR #8)
+- [ ] Certificado HTTPS de `www.bravotrading.me`: el DNS está bien y GitHub lo marca apto, pero el certificado solo cubre el dominio sin `www`; revisar el 2026-11-30 y, si sigue igual, probar otra vía
+- [x] Correo `contacto@bravotrading.me`: reenvío de Namecheap al gmail de Bravo, con filtro a la etiqueta «Bravo Trading» (2026-11-29)
 - [x] Ordenar `assets/js/velas.js` y `assets/js/sitio.js` según CodeScene (rama `ordenar-js`, 2026-11-29): funciones partidas sin cambiar lo que se ve; verificado con huellas del DOM y del lienzo cuadro a cuadro en las 7 páginas
 - [x] SEO: sitemap, robots.txt, URL canónica, vista previa al compartir (Open Graph) y datos estructurados — rama `seo` (2026-11-29); Lighthouse SEO 100
-- [ ] Google Search Console: Bravo entra con su cuenta de Google y verifica el sitio; conviene hacerlo con el dominio ya listo (`herramientas/seo.py --base`)
+- [x] Google Search Console: propiedad de dominio `bravotrading.me` verificada por DNS y sitemap enviado (7 páginas) (2026-11-29)
+- [ ] Bravo revisa las 7 preguntas de «Antes de operar» (son la base de la tarjeta)
+- [ ] Google Analytics con aviso de cookies
+- [ ] Borrar la clave API temporal de Brevo «configuracion-inicial (borrar)» (vence sola el 2026-12-06) y activar la verificación en dos pasos de Brevo
 - [ ] Etiquetas de los gráficos de velas en celular: el texto dentro del SVG (precios de orden, «Stop loss tocado», Máx/Mín) se escala con el gráfico y en pantallas de ~390 px queda en 5-6 px; agrandarlo en `velas.js` según el ancho real
 - [ ] Contraste de textos chicos sobre los brillos de fondo (Lighthouse accesibilidad 92-96): miga, «Trading» del logo, etiquetas naranjas; decidir con Bravo porque toca el diseño
 

@@ -21,6 +21,7 @@ SITIO = "Bravo Trading"
 # ruta → imagen de vista previa (assets/img/compartir/, se generan con compartir.html)
 PAGINAS = {
     "index.html": "portada",
+    "antes-de-operar.html": "antes-de-operar",
     "guias/soportes-y-resistencias.html": "soportes-y-resistencias",
     "guias/tendencia-y-estructura.html": "tendencia-y-estructura",
     "guias/velas-japonesas.html": "velas-japonesas",
@@ -104,5 +105,5 @@ urls = "\n".join(f"  <url><loc>{u}</loc>{f'<lastmod>{f}</lastmod>' if f else ''}
     encoding="utf-8")
 prefijo = urlparse(BASE).path  # "/bravo-trading/" en GitHub Pages, "/" con dominio propio
 (raiz / "robots.txt").write_text(
-    f"User-agent: *\nAllow: /\nDisallow: {prefijo}herramientas/\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+    f"User-agent: *\nAllow: /\nDisallow: {prefijo}herramientas/\nDisallow: {prefijo}assets/pdf/\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
 print("sitemap.xml y robots.txt con base", BASE)

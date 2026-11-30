@@ -16,10 +16,22 @@ python herramientas/seo.py --base https://bravotrading.me/  # cuando esté el do
 
 Una guía nueva se agrega en `PAGINAS` con su imagen.
 
+## `tarjeta.py` (se puede volver a correr)
+
+Escribe la tarjeta «Antes de operar» en PDF de media hoja (A5 apaisado, `assets/pdf/tarjeta-antes-de-operar.pdf`), sin casillas: se imprime una vez y queda a la vista. La recibe
+quien se suscribe: las 7 preguntas y los escalones de riesgo (2 %, 1 %, 0,5 % o no operar). Son las
+mismas de `antes-de-operar.html`; si cambian ahí, se ajustan en `PREGUNTAS` y `ESCALONES`. El PDF se
+imprime con Chrome sin ventana y el HTML intermedio queda en `herramientas/tarjeta/`, que no se sube.
+
+```
+python herramientas/tarjeta.py              # HTML y PDF
+python herramientas/tarjeta.py --solo-html  # solo HTML, para revisarlo en el navegador
+```
+
 ## `compartir.html`
 
 Plantilla de las imágenes de vista previa (1200×630) en `assets/img/compartir/`. Se abre en
-el servidor local con `?n=03&t=Velas%20japonesas&s=<bajada>` y se captura la ventana a 1200×630.
+el servidor local con `?n=03&t=Velas%20japonesas&s=<bajada>` (o `e=<etiqueta>` en vez de `n` para una página que no es guía) y se captura la ventana a 1200×630.
 
 ## `historial/`
 

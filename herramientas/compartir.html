@@ -38,7 +38,7 @@
 <script>
   const q = new URLSearchParams(location.search);
   const n = q.get("n");
-  document.getElementById("nivel").textContent = n ? `NIVEL ${n} · GUÍA GRATUITA` : "RUTA DE 6 NIVELES · GRATIS";
+  document.getElementById("nivel").textContent = q.get("e") || (n ? `NIVEL ${n} · GUÍA GRATUITA` : "RUTA DE 6 NIVELES · GRATIS");
   document.getElementById("titulo").textContent = q.get("t") || "Lleva tu trading al siguiente nivel";
   document.getElementById("sub").textContent = q.get("s") || "";
 </script>

@@ -210,6 +210,79 @@
     calcular();
   });
 
+  /* ---------- Antes de operar: 7 preguntas y lote ---------- */
+  // 7 en sí → 2 %; falla 1 de las preguntas 1-5 → 1 %; fallan 2 → 0,5 %; 3 o más, o la 6 o la 7 → no operar.
+  const chequeo = document.querySelector("[data-chequeo]");
+  const loteCalc = document.querySelector("[data-lote]");
+  if (chequeo) {
+    const caja = chequeo.querySelector("[data-veredicto]");
+    const titulo = caja.querySelector("[data-veredicto-titulo]");
+    const detalle = caja.querySelector("[data-veredicto-detalle]");
+    const es = (x, dec) => x.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    let riesgoPct = null;
+
+    const decidir = respuestas => {
+      const faltan = respuestas.filter(r => !r).length;
+      if (respuestas[5] === "no" || respuestas[6] === "no") return ["no", "Mi regla: no operar", "Sin stop, sin lote o sin un objetivo que valga la pena, yo no entro."];
+      const fallas = respuestas.slice(0, 5).filter(r => r === "no").length;
+      if (fallas >= 3) return ["no", "Mi regla: no operar", `Fallan ${fallas} de las 5 primeras: la idea no tiene suficiente a favor. Yo esperaría la siguiente.`];
+      if (faltan) return ["pendiente", `Te ${faltan === 1 ? "falta 1 pregunta" : `faltan ${faltan} preguntas`}`, "Las 6 y 7 son obligatorias: sin stop ni objetivo, no hay operación."];
+      return [
+        ["2", "Mi regla: hasta 2 %", "Todo alineado. Aun así, nunca más del 2 %."],
+        ["1", "Mi regla: 1 %", "Falta una cosa a favor: el riesgo baja a la mitad."],
+        ["0.5", "Mi regla: 0,5 %", "Faltan dos cosas a favor: la idea vale, pero con poca fuerza."],
+      ][fallas];
+    };
+
+    const num = n => parseFloat(String(loteCalc.querySelector(`[name="${n}"]`).value).replace(",", ".")) || 0;
+    const ver = (n, x) => { loteCalc.querySelector(`[data-ver="${n}"]`).textContent = x; };
+
+    const loteVacio = () => {
+      ver("pct", caja.dataset.veredicto === "no" ? "no operar" : "responde el chequeo");
+      ver("riesgo", "—"); ver("lote", "—");
+      ver("cuenta", "riesgo ÷ (ticks × valor del tick) = lote");
+    };
+
+    const loteCalculado = (capital, ticks, valor) => {
+      const riesgo = capital * riesgoPct / 100;
+      const lote = ticks && valor ? Math.floor(riesgo / (ticks * valor) * 100) / 100 : 0;
+      ver("pct", es(riesgoPct, riesgoPct % 1 ? 1 : 0) + " %");
+      ver("riesgo", es(riesgo, riesgo % 1 ? 2 : 0));
+      ver("lote", es(lote, 2));
+      ver("cuenta", `${es(riesgo, 2)} ÷ (${es(ticks, 0)} × ${es(valor, 2)}) = ${es(lote, 2)} lotes`);
+    };
+
+    const calcularLote = () => {
+      if (!loteCalc) return;
+      const capital = num("capital"), ticks = num("ticks"), valor = num("valor");
+      try { localStorage.setItem("bt-lote", JSON.stringify({ capital, valor })); } catch (e) {}
+      if (riesgoPct === null) loteVacio();
+      else loteCalculado(capital, ticks, valor);
+    };
+
+    const actualizar = () => {
+      const respuestas = [1, 2, 3, 4, 5, 6, 7].map(n => (chequeo.querySelector(`[name="p${n}"]:checked`) || {}).value);
+      const [estado, t, d] = decidir(respuestas);
+      caja.dataset.veredicto = estado;
+      titulo.textContent = t;
+      detalle.textContent = d;
+      riesgoPct = estado === "no" || estado === "pendiente" ? null : parseFloat(estado);
+      calcularLote();
+    };
+
+    if (loteCalc) {
+      try {
+        const g = JSON.parse(localStorage.getItem("bt-lote") || "null");
+        if (g && g.capital) loteCalc.querySelector('[name="capital"]').value = g.capital;
+        if (g && g.valor) loteCalc.querySelector('[name="valor"]').value = g.valor;
+      } catch (e) {}
+      loteCalc.addEventListener("input", calcularLote);
+    }
+    chequeo.addEventListener("change", actualizar);
+    chequeo.addEventListener("reset", () => setTimeout(actualizar));
+    actualizar();
+  }
+
   /* ---------- Aparición al hacer scroll ---------- */
   const obs = "IntersectionObserver" in window ? new IntersectionObserver(entradas => {
     entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
@@ -301,25 +374,50 @@
     pintarRuta();
   }
 
-  /* ---------- Formularios de la maqueta ---------- */
-  document.querySelectorAll("form[data-maqueta]").forEach(f => {
+  /* ---------- Suscripción (formulario de Brevo «Suscripción web bravotrading.me») ---------- */
+  // Brevo guarda el correo en la lista «Suscriptores web» y envía la plantilla «Bienvenida: chequeos».
+  const BREVO = "https://4ea468fe.sibforms.com/serve/MUIFAAH1qEbFEi8oTJTfW4pAkVt5Vh9N4GeDWdqZTLIAZNhng8K-9x1QhLqYTdUtId8kM369PjcvRr4vmZ9R93wh3sLuL03IAVOfUicoI_AkiFFdjg0iK7K4bswo8LHPXU4hi6K_8K_qVhRqb0Q-r9XnKmcLSvFqhUBO_oocl5SAE3QrVtaEPvWodAlu_rQ-jcIQA9JACcoUxxX4Ew==";
+  const AVISO_CORREO = "Revisa tu correo: debe verse como nombre@dominio.cl";
+  const AVISO_FALLA = "No pude registrarte. Intenta de nuevo en un rato o escríbeme a contacto@bravotrading.me";
+  // nombre@dominio.ext: sin espacios, una sola @ y una extensión de 2 letras o más
+  const correoValido = v => /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[a-z]{2,}$/i.test(v.trim());
+
+  async function enviarSuscripcion(correo, trampa) {
+    const datos = new FormData();
+    datos.append("EMAIL", correo);
+    datos.append("email_address_check", trampa);  // campo trampa: una persona lo deja vacío
+    datos.append("locale", "es");
+    const r = await fetch(BREVO + "?isAjax=1", { method: "POST", body: datos });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.success !== false;
+  }
+
+  document.querySelectorAll("form[data-suscripcion]").forEach(f => {
     const campo = f.querySelector('input[type="email"]');
+    const trampa = f.querySelector('input[name="email_address_check"]');
+    const boton = f.querySelector('button[type="submit"]');
     const ok = f.parentElement.querySelector(".formulario__ok");
     const error = f.parentElement.querySelector(".formulario__error");
-    // nombre@dominio.ext: sin espacios, una sola @ y una extensión de 2 letras o más
-    const valido = v => /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[a-z]{2,}$/i.test(v.trim());
-    const marcar = mal => {
+    const avisar = texto => {
+      const mal = Boolean(texto);
       campo.setAttribute("aria-invalid", mal ? "true" : "false");
       f.classList.toggle("formulario--error", mal);
-      if (error) error.hidden = !mal;
+      if (error) { error.hidden = !mal; if (mal) error.textContent = texto; }
     };
-    campo.addEventListener("input", () => { if (f.classList.contains("formulario--error") && valido(campo.value)) marcar(false); });
-    f.addEventListener("submit", e => {
+    campo.addEventListener("input", () => { if (f.classList.contains("formulario--error") && correoValido(campo.value)) avisar(""); });
+    f.addEventListener("submit", async e => {
       e.preventDefault();
-      const mal = !valido(campo.value);
-      marcar(mal);
-      if (ok) ok.style.display = mal ? "none" : "block";
-      if (mal) campo.focus();
+      if (ok) ok.style.display = "none";
+      if (!correoValido(campo.value)) { avisar(AVISO_CORREO); campo.focus(); return; }
+      avisar("");
+      const texto = boton.textContent;
+      boton.disabled = true; boton.textContent = "Enviando…";
+      let bien = false;
+      try { bien = await enviarSuscripcion(campo.value.trim(), trampa ? trampa.value : ""); } catch { bien = false; }
+      boton.disabled = false; boton.textContent = texto;
+      if (!bien) { avisar(AVISO_FALLA); return; }
+      f.reset();
+      if (ok) ok.style.display = "block";
     });
   });
 })();
