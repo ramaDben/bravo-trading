@@ -6,6 +6,9 @@
   const NS = "http://www.w3.org/2000/svg";
   const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const T_CONTEXTO = 420, T_PATRON = 1800, PAUSA = 3200;
+  // Las comparaciones entre activos (.lado--par) se ven siempre enteras, sin deslizarse: en celular quedan
+  // una sobre otra con la misma escala de tiempo, para comparar sus máximos. Como el dibujo se achica, el texto crece.
+  const TEXTO_COMPACTO = 2.4;
 
   function el(tag, attrs) {
     const n = document.createElementNS(NS, tag);
@@ -117,6 +120,7 @@
       altoPanel: cfg.panel ? Number(ds.panelAlto || 100) : 0,
       resalte: Number(ds.resalte || 0),
       alto: Number(ds.alto || 170),
+      compacto: !!svg.closest(".lado--par"),
       paso: Number(ds.paso || 34),
       orden: leerOrden(ds.orden),
       // marcas sobre máximos o mínimos: data-marcas="vela:h|l:Texto:alza|baja|neutra; ..."
@@ -142,8 +146,9 @@
     // nombre de cada media al final de su línea (si hay orden, sus etiquetas ocupan ese lado y basta la leyenda)
     G.conNombres = !conOrden && (G.cfg.medias.length > 0 || !!G.cfg.canal);
     G.extra = anchoExtra(G);
-    G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 : 0);  // espacio arriba (resultado, marcas)
-    G.inf = conMarcas ? 12 : 0;
+    G.texto = G.compacto ? TEXTO_COMPACTO : 1;  // escala de los textos dentro del dibujo
+    G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 * G.texto : 0);  // espacio arriba (resultado, marcas)
+    G.inf = conMarcas ? 12 * G.texto : 0;
     G.ancho = G.margen * 2 + G.paso * G.velas.length + G.extra;
   }
   function escalar(G) {
@@ -396,7 +401,7 @@
   function crearRotulos(G) {
     return G.marcas.map(m => {
       const [, h, l] = G.velas[m.i];
-      const t = el("text", { x: G.cx(m.i), y: m.arriba ? G.y(h) - 6 : G.y(l) + 13, "text-anchor": "middle", class: "marca marca--" + m.k });
+      const t = el("text", { x: G.cx(m.i), y: m.arriba ? G.y(h) - 6 * G.texto : G.y(l) + 13 * G.texto, "text-anchor": "middle", class: "marca marca--" + m.k });
       t.textContent = m.t;
       G.svg.appendChild(t);
       return { t, i: m.i };
@@ -549,7 +554,9 @@
   // En celular los gráficos anchos no se achican hasta volverse ilegibles: mantienen un tamaño mínimo
   // (CSS, con --vb-ancho) y se deslizan de lado. Abren mostrando las últimas velas, donde está la acción.
   function enmarcar(G) {
-    const { svg } = G, marco = document.createElement("div");
+    const { svg } = G;
+    if (G.compacto) { svg.classList.add("velas--compacto"); return; }
+    const marco = document.createElement("div");
     marco.className = "velas-marco";
     svg.style.setProperty("--vb-ancho", G.ancho);
     svg.replaceWith(marco);

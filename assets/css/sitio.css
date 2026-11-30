@@ -448,6 +448,13 @@ svg.velas--panel { max-height: 400px; }
 .lado--par { background: rgba(255,255,255,.03); border-color: var(--vidrio-borde); }
 .lado--par .lado__tag { color: var(--texto); background: rgba(255,255,255,.08); }
 .lado--par p { font-size: .9rem; margin: 8px 0 0; }
+/* comparación entre activos: el par se ve entero; en celular, uno sobre otro con la misma escala de tiempo (velas.js: G.compacto) */
+.velas.velas--compacto .marca { font-size: 24px; stroke-width: 7px; }
+@media (max-width: 760px) {
+  .comparar:has(> .lado--par) { gap: 8px; }
+  .lado--par { padding: 8px 10px 10px; }
+  .lado--par .lado__tag { margin-bottom: 4px; }
+}
 .mini__nombre { display: block; font: 600 .72rem var(--mono); color: var(--suave); margin: 6px 0 2px; }
 .rutas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
 .ruta { padding: 18px 20px; border-radius: 16px; }
