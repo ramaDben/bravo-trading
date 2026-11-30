@@ -18,7 +18,7 @@ Una guía nueva se agrega en `PAGINAS` con su imagen.
 
 ## `tarjeta.py` (se puede volver a correr)
 
-Escribe la tarjeta «Antes de operar» en PDF (`assets/pdf/tarjeta-antes-de-operar.pdf`), la que recibe
+Escribe la tarjeta «Antes de operar» en PDF de media hoja (A5 apaisado, `assets/pdf/tarjeta-antes-de-operar.pdf`), sin casillas: se imprime una vez y queda a la vista. La recibe
 quien se suscribe: las 7 preguntas y los escalones de riesgo (2 %, 1 %, 0,5 % o no operar). Son las
 mismas de `antes-de-operar.html`; si cambian ahí, se ajustan en `PREGUNTAS` y `ESCALONES`. El PDF se
 imprime con Chrome sin ventana y el HTML intermedio queda en `herramientas/tarjeta/`, que no se sube.

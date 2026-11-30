@@ -1,4 +1,4 @@
-"""Genera la tarjeta «Antes de operar» en PDF, la que recibe quien se suscribe.
+"""Genera la tarjeta «Antes de operar» en PDF (media hoja, A5 apaisado), la que recibe quien se suscribe.
 
 Uso:
     python herramientas/tarjeta.py            # HTML + PDF en assets/pdf/
@@ -47,47 +47,44 @@ LOGO = (
 )
 
 ESTILO = """
-@page { size: A4; margin: 0; }
+@page { size: A5 landscape; margin: 0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: Inter, system-ui, sans-serif; color: #1b1f27; font-size: 12pt; line-height: 1.35;
+body { font-family: Inter, system-ui, sans-serif; color: #1b1f27; font-size: 9pt; line-height: 1.3;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.hoja { width: 210mm; height: 297mm; padding: 12mm 16mm 10mm; display: flex; flex-direction: column; }
-.cabeza { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #ff7a1a;
-  padding-bottom: 3.5mm; }
-.marca { display: flex; align-items: center; gap: 8px; font-family: Archivo, Inter, sans-serif; font-weight: 800;
-  font-size: 14pt; letter-spacing: -.01em; }
+.hoja { width: 210mm; height: 148mm; padding: 8mm 10mm 6mm; display: flex; flex-direction: column; }
+.cabeza { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.6px solid #ff7a1a;
+  padding-bottom: 2mm; }
+.marca { display: flex; align-items: center; gap: 6px; font-family: Archivo, Inter, sans-serif; font-weight: 800;
+  font-size: 11pt; letter-spacing: -.01em; }
+.marca svg { width: 22px; height: 22px; }
 .marca em { color: #ff6a00; font-style: italic; }
-.etiqueta { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; font-weight: 600; color: #6b7383;
-  letter-spacing: .06em; text-transform: uppercase; }
-h1 { font-family: Archivo, Inter, sans-serif; font-weight: 800; font-size: 26pt; letter-spacing: -.02em;
-  margin: 6mm 0 1.5mm; line-height: 1.05; }
+h1 { font-family: Archivo, Inter, sans-serif; font-weight: 800; font-size: 13pt; letter-spacing: -.01em; margin: 0; }
 h1 span { color: #ff6a00; }
-.uso { color: #5a6270; font-size: 10.5pt; margin: 0 0 4mm; }
-ol { list-style: none; margin: 0; padding: 0; }
-li { display: grid; grid-template-columns: 11mm 1fr 8mm; align-items: center; gap: 4mm; padding: 1.7mm 0;
-  border-bottom: 1px solid #e6e8ec; }
-li .n { font-family: "JetBrains Mono", monospace; font-weight: 600; color: #ff6a00; font-size: 12pt; }
-li p { margin: 0; font-size: 12.5pt; }
+.cuerpo { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 7mm; margin-top: 3mm; min-height: 0; }
+ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; }
+li { display: grid; grid-template-columns: 7mm 1fr; gap: 1.5mm; padding: 1.1mm 0; border-bottom: 1px solid #e6e8ec; }
+li:last-child { border-bottom: 0; }
+li .n { font-family: "JetBrains Mono", monospace; font-weight: 600; color: #ff6a00; font-size: 9pt; }
+li p { margin: 0; font-size: 9.6pt; }
 li p b { font-weight: 700; }
-li .ayuda { display: block; color: #4b5260; font-size: 9pt; line-height: 1.3; margin-top: .8mm; }
-li small { display: block; color: #7b8392; font-family: "JetBrains Mono", monospace; font-size: 7.6pt;
-  text-transform: uppercase; letter-spacing: .05em; margin-top: .8mm; }
-li .casilla { width: 7mm; height: 7mm; border: 1.6px solid #3a414d; border-radius: 1.5mm; }
-h2 { font-family: Archivo, Inter, sans-serif; font-size: 13pt; margin: 4mm 0 1.5mm; }
-table { width: 100%; border-collapse: collapse; font-size: 12pt; }
-td { padding: 1.4mm 3mm; border-bottom: 1px solid #e6e8ec; }
+li .ayuda { display: block; color: #4b5260; font-size: 7.4pt; line-height: 1.25; margin-top: .4mm; }
+.lado { display: flex; flex-direction: column; }
+.uso { margin: 0 0 3mm; padding: 2.5mm 3mm; border-radius: 4px; background: #fff1e6; border-left: 2.5px solid #ff7a1a;
+  font-size: 8.4pt; }
+h2 { font-family: Archivo, Inter, sans-serif; font-size: 10pt; margin: 0 0 1.2mm; }
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+td { padding: 1.2mm 1.5mm; border-bottom: 1px solid #e6e8ec; }
 td + td { text-align: right; font-weight: 700; color: #15803d; white-space: nowrap; }
 td.no { color: #be123c; }
 tr:first-child td { border-top: 1px solid #e6e8ec; }
 .espacio { flex: 1; }
-.regla { margin: 4mm 0 0; padding: 3mm 5mm; border-radius: 6px; background: #14171f; color: #f3f4f6;
-  font-size: 11.5pt; font-weight: 500; }
-.regla b { color: #ffb36b; font-family: "JetBrains Mono", monospace; font-size: 8.5pt; letter-spacing: .06em;
-  text-transform: uppercase; display: block; margin-bottom: 1mm; }
-.pie { margin-top: 4mm; display: flex; justify-content: space-between; gap: 6mm; color: #7b8392; font-size: 7.6pt;
-  line-height: 1.3; }
-.pie a { color: #c25200; font-weight: 600; text-decoration: none; white-space: nowrap; font-size: 8.8pt; }
+.regla { margin: 3mm 0 0; padding: 2.5mm 3mm; border-radius: 4px; background: #14171f; color: #f3f4f6;
+  font-size: 8.6pt; font-weight: 500; }
+.regla b { color: #ffb36b; font-family: "JetBrains Mono", monospace; font-size: 7pt; letter-spacing: .06em;
+  text-transform: uppercase; display: block; margin-bottom: .6mm; }
+.pie { margin-top: 2.5mm; color: #7b8392; font-size: 6.6pt; line-height: 1.3; }
+.pie a { color: #c25200; font-weight: 600; text-decoration: none; font-size: 7.6pt; white-space: nowrap; }
 """
 
 FUENTES = ('<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;1,800'
@@ -96,9 +93,8 @@ FUENTES = ('<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wg
 
 def pagina():
     preguntas = "".join(
-        f'<li><span class="n">{n}</span><p>{texto}<span class="ayuda">{html.escape(ayuda)}</span>'
-        f'<small>{html.escape(guia)}</small></p><span class="casilla"></span></li>'
-        for n, texto, ayuda, guia in PREGUNTAS)
+        f'<li><span class="n">{n}</span><p>{texto}<span class="ayuda">{html.escape(ayuda)}</span></p></li>'
+        for n, texto, ayuda, _guia in PREGUNTAS)
     escalones = "".join(f'<tr><td>{html.escape(a)}</td><td class="{c}">{html.escape(b)}</td></tr>'
                         for a, b, c in ESCALONES)
     return f"""<!doctype html>
@@ -106,16 +102,20 @@ def pagina():
 {FUENTES}<style>{ESTILO}</style></head>
 <body><main class="hoja">
   <header class="cabeza"><span class="marca">{LOGO} Bravo <em>Trading</em></span>
-    <span class="etiqueta">Tarjeta · Antes de operar</span></header>
-  <h1>Antes de operar: <span>7 preguntas</span></h1>
-  <p class="uso">Respóndelas antes de cada operación, con honestidad. Es la regla que uso yo: cuánto arriesgar lo decides tú.</p>
-  <ol>{preguntas}</ol>
-  <h2>Mi regla de riesgo</h2>
-  <table>{escalones}</table>
-  <div class="espacio"></div>
-  <p class="regla"><b>Para recordar</b>Primero el stop, después el lote. Y nunca más del 2 % en una operación.</p>
-  <footer class="pie"><span>Contenido solo educativo: no es asesoría ni recomendación de inversión.
-    Operar implica riesgo de pérdida.</span><span>En línea, con calculadora de lote: <a href="https://{ENLACE}">{ENLACE}</a></span></footer>
+    <h1>Antes de operar: <span>7 preguntas</span></h1></header>
+  <div class="cuerpo">
+    <ol>{preguntas}</ol>
+    <div class="lado">
+      <p class="uso">Imprímela una vez y déjala a la vista. Antes de cada operación, recórrela con los ojos.</p>
+      <h2>Mi regla de riesgo</h2>
+      <table>{escalones}</table>
+      <p class="regla"><b>Para recordar</b>Primero el stop, después el lote. Y nunca más del 2 % en una operación.</p>
+      <div class="espacio"></div>
+      <footer class="pie">Es la regla que uso yo: cuánto arriesgar lo decides tú. Contenido solo educativo, no es
+        asesoría ni recomendación de inversión. Operar implica riesgo de pérdida.<br>
+        Con calculadora de lote: <a href="https://{ENLACE}">{ENLACE}</a></footer>
+    </div>
+  </div>
 </main></body></html>
 """
 
