@@ -17,7 +17,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 
 ## Datos de Bravo
 - [ ] Foto vertical para «Sobre mí»
-- [ ] Confirmar si la acreditación es «CAMV» o «CMV»
+- [x] Acreditación: «Operador acreditado CAMV» (decidido por Bravo el 2026-11-30; en Chile la da el CAMV, no existe una «CMV»)
 
 ## Publicación
 - [x] `git init` y repo en GitHub (cuenta ramaDben)
