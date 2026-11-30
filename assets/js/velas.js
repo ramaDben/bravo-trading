@@ -133,7 +133,7 @@
     const conOrden = !!G.orden, conMarcas = G.marcas.length > 0;
     G.margen = 14;
     G.anchoVela = G.paso * 0.62;
-    G.extra = conOrden ? 70 : 0;   // espacio a la derecha para las etiquetas de la orden
+    G.extra = conOrden ? 80 : 0;   // espacio a la derecha para las etiquetas de la orden
     G.sup = (conOrden ? 24 : 0) + (conMarcas ? 12 : 0);  // espacio arriba (resultado, marcas)
     G.inf = conMarcas ? 12 : 0;
     G.ancho = G.margen * 2 + G.paso * G.velas.length + G.extra;
@@ -483,9 +483,32 @@
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && rafId === null) { inicio = null; rafId = requestAnimationFrame(bucle); }
-    }, { threshold: 0.4 }).observe(svg);
+    }, { threshold: 0.4 }).observe(svg.parentElement);  // el marco: en celular el gráfico es más ancho que la pantalla
     // «repetir»: vuelve a formar el gráfico desde la primera vela
     svg.addEventListener("repetir", () => { medir(); inicio = null; cuadro(0); });
+  }
+
+  // En celular los gráficos anchos no se achican hasta volverse ilegibles: mantienen un tamaño mínimo
+  // (CSS, con --vb-ancho) y se deslizan de lado. Abren mostrando las últimas velas, donde está la acción.
+  function enmarcar(G) {
+    const { svg } = G, marco = document.createElement("div");
+    marco.className = "velas-marco";
+    svg.style.setProperty("--vb-ancho", G.ancho);
+    svg.replaceWith(marco);
+    marco.appendChild(svg);
+    const aviso = document.createElement("p");
+    aviso.className = "velas-desliza";
+    aviso.textContent = "← Desliza para ver las velas anteriores";
+    marco.after(aviso);
+    const alFinal = () => {
+      const desborda = marco.scrollWidth > marco.clientWidth + 2;
+      aviso.hidden = !desborda;
+      if (desborda && !marco.dataset.movido) marco.scrollLeft = marco.scrollWidth;
+    };
+    marco.addEventListener("scroll", () => { if (marco.scrollLeft + marco.clientWidth < marco.scrollWidth - 2) marco.dataset.movido = "1"; }, { passive: true });
+    addEventListener("resize", alFinal);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) alFinal(); }).observe(marco);
+    alFinal();
   }
 
   function preparar(svg) {
@@ -493,6 +516,7 @@
     G.N0 = G.previasV.length;
     escalar(G);
     rotular(G);
+    enmarcar(G);
     dibujarFondo(G);
     const marco = crearMarco(G);
     const piezas = crearPiezas(G);

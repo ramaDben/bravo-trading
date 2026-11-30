@@ -12,7 +12,7 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 
 ## Aprendizaje (idea tomada de Chart Academy, sin exigir cuenta)
 - [x] Botón «Marcar nivel como completado» y barra «X de 6 niveles» en la portada (localStorage) — hecho en la rama `progreso-guias` (2026-11-29)
-- [ ] Quitar los candados cuando estén las 6 guías
+- [x] Quitar los candados cuando estén las 6 guías (ya no queda ninguno, 2026-11-29)
 - [x] ~~Un PDF de chequeo por guía~~ reemplazado (2026-11-29, decisión de Bravo: 75 casillas eran demasiada carga) por la página `antes-de-operar.html`: 7 preguntas que dan el riesgo (2 %, 1 %, 0,5 % o no operar) y calculan el lote, abierta y sin correo. Quien se suscribe recibe la tarjeta imprimible `assets/pdf/tarjeta-antes-de-operar.pdf` (`herramientas/tarjeta.py`). La guía 06 pasó a los tres escalones de riesgo
 
 ## Datos de Bravo
@@ -25,15 +25,15 @@ Meta del lanzamiento: publicar con las 6 guías listas (orden decidido por Bravo
 - [x] Formulario de correo real: Brevo (cuenta con el Google de Bravo, plan gratis). El formulario «Suscripción web bravotrading.me» guarda el correo en la lista «Suscriptores web» y manda la plantilla «Bienvenida: chequeos» desde contacto@bravotrading.me, con el dominio autenticado (DKIM y DMARC) (2026-11-29)
 - [x] Validar el correo del formulario: hoy acepta `algo@algo` sin dominio; exigir un dominio válido con punto y extensión (aviso de Kenno, 2026-11-28) — hecho en la rama `validar-correo` (2026-11-29); falta repetir la validación en el servicio real cuando se conecte
 - [x] Dominio `bravotrading.me` (GitHub Student Pack): registrado en Namecheap el 2026-11-29 (cuenta `bravotradingme`), Pages con HTTPS obligatorio (PR #8)
-- [ ] Certificado HTTPS de `www.bravotrading.me`: el DNS está bien y GitHub lo marca apto, pero el certificado solo cubre el dominio sin `www`; revisar el 2026-11-30 y, si sigue igual, probar otra vía
+- [x] Certificado HTTPS de `www.bravotrading.me`: emitido el 2026-11-30 a las 00:07 para los dos dominios (vence 2027-02-27, GitHub lo renueva solo) y HTTPS obligatorio activado. Salió después de poner `www` como dominio principal unos 40 min y volver a `bravotrading.me`; quitar y volver a poner el mismo dominio no bastó
 - [x] Correo `contacto@bravotrading.me`: reenvío de Namecheap al gmail de Bravo, con filtro a la etiqueta «Bravo Trading» (2026-11-29)
 - [x] Ordenar `assets/js/velas.js` y `assets/js/sitio.js` según CodeScene (rama `ordenar-js`, 2026-11-29): funciones partidas sin cambiar lo que se ve; verificado con huellas del DOM y del lienzo cuadro a cuadro en las 7 páginas
 - [x] SEO: sitemap, robots.txt, URL canónica, vista previa al compartir (Open Graph) y datos estructurados — rama `seo` (2026-11-29); Lighthouse SEO 100
 - [x] Google Search Console: propiedad de dominio `bravotrading.me` verificada por DNS y sitemap enviado (7 páginas) (2026-11-29)
-- [ ] Bravo revisa las 7 preguntas de «Antes de operar» (son la base de la tarjeta)
-- [ ] Google Analytics con aviso de cookies
-- [ ] Borrar la clave API temporal de Brevo «configuracion-inicial (borrar)» (vence sola el 2026-12-06) y activar la verificación en dos pasos de Brevo
-- [ ] Etiquetas de los gráficos de velas en celular: el texto dentro del SVG (precios de orden, «Stop loss tocado», Máx/Mín) se escala con el gráfico y en pantallas de ~390 px queda en 5-6 px; agrandarlo en `velas.js` según el ancho real
+- [x] Bravo revisa las 7 preguntas de «Antes de operar» (aprobó el PR #9, 2026-11-29)
+- [x] Google Analytics con aviso de cookies: cuenta «Bravo Trading», propiedad «bravotrading.me» (G-70E5W6MJNL), se carga solo si la persona acepta (`bt-cookies` en localStorage) y solo en bravotrading.me; botón «Cookies» en el pie para cambiar de opinión (rama `lanzamiento`)
+- [x] Borrar la clave API temporal de Brevo «configuracion-inicial (borrar)» (borrada el 2026-11-29; Brevo entra con la cuenta de Google, así que la verificación en dos pasos es la de Google)
+- [x] Gráficos de velas en celular: no bajan del 80 % de su tamaño de dibujo y se deslizan de lado, abriendo en las últimas velas, con el aviso «← Desliza…» (textos de 7-8 px en vez de 2-4 px; rama `lanzamiento`)
 - [ ] Contraste de textos chicos sobre los brillos de fondo (Lighthouse accesibilidad 92-96): miga, «Trading» del logo, etiquetas naranjas; decidir con Bravo porque toca el diseño
 
 ## Orden del proyecto
