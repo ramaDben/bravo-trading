@@ -223,14 +223,14 @@
 
     const decidir = respuestas => {
       const faltan = respuestas.filter(r => !r).length;
-      if (respuestas[5] === "no" || respuestas[6] === "no") return ["no", "No operes", "Sin stop, sin lote o sin un objetivo que valga la pena, no hay operación."];
+      if (respuestas[5] === "no" || respuestas[6] === "no") return ["no", "Mi regla: no operar", "Sin stop, sin lote o sin un objetivo que valga la pena, yo no entro."];
       const fallas = respuestas.slice(0, 5).filter(r => r === "no").length;
-      if (fallas >= 3) return ["no", "No operes", `Fallan ${fallas} de las 5 primeras: la idea no tiene suficiente a favor. Espera la siguiente.`];
+      if (fallas >= 3) return ["no", "Mi regla: no operar", `Fallan ${fallas} de las 5 primeras: la idea no tiene suficiente a favor. Yo esperaría la siguiente.`];
       if (faltan) return ["pendiente", `Te ${faltan === 1 ? "falta 1 pregunta" : `faltan ${faltan} preguntas`}`, "Las 6 y 7 son obligatorias: sin stop ni objetivo, no hay operación."];
       return [
-        ["2", "Opera con hasta 2 %", "Todo alineado. Aun así, nunca más del 2 %."],
-        ["1", "Opera con 1 %", "Falta una cosa a favor: riesgo a la mitad."],
-        ["0.5", "Opera con 0,5 %", "Faltan dos cosas a favor: la idea vale, pero con poca fuerza."],
+        ["2", "Mi regla: hasta 2 %", "Todo alineado. Aun así, nunca más del 2 %."],
+        ["1", "Mi regla: 1 %", "Falta una cosa a favor: el riesgo baja a la mitad."],
+        ["0.5", "Mi regla: 0,5 %", "Faltan dos cosas a favor: la idea vale, pero con poca fuerza."],
       ][fallas];
     };
 
@@ -241,7 +241,7 @@
       const capital = num("capital"), ticks = num("ticks"), valor = num("valor");
       try { localStorage.setItem("bt-lote", JSON.stringify({ capital, valor })); } catch (e) {}
       if (riesgoPct === null) {
-        ver("pct", caja.dataset.veredicto === "no" ? "no operes" : "responde el chequeo");
+        ver("pct", caja.dataset.veredicto === "no" ? "no operar" : "responde el chequeo");
         ver("riesgo", "—"); ver("lote", "—");
         ver("cuenta", "riesgo ÷ (ticks × valor del tick) = lote");
         return;

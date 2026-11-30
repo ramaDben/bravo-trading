@@ -33,7 +33,7 @@ ESCALONES = [
     ("Las 7 en sí", "hasta 2 %", ""),
     ("Falla 1 de las preguntas 1 a 5", "1 %", ""),
     ("Fallan 2 de las preguntas 1 a 5", "0,5 %", ""),
-    ("Fallan 3 o más, o la 6 o la 7", "no operes", "no"),
+    ("Fallan 3 o más, o la 6 o la 7", "no operar", "no"),
 ]
 
 LOGO = (
@@ -106,9 +106,9 @@ def pagina():
   <header class="cabeza"><span class="marca">{LOGO} Bravo <em>Trading</em></span>
     <span class="etiqueta">Tarjeta · Antes de operar</span></header>
   <h1>Antes de operar: <span>7 preguntas</span></h1>
-  <p class="uso">Respóndelas antes de cada operación, con honestidad. Cada pregunta resume una de las guías.</p>
+  <p class="uso">Respóndelas antes de cada operación, con honestidad. Es la regla que uso yo: cuánto arriesgar lo decides tú.</p>
   <ol>{preguntas}</ol>
-  <h2>Cuánto arriesgo</h2>
+  <h2>Mi regla de riesgo</h2>
   <table>{escalones}</table>
   <div class="espacio"></div>
   <p class="regla"><b>Para recordar</b>Primero el stop, después el lote. Y nunca más del 2 % en una operación.</p>
